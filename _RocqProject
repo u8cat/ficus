@@ -1,0 +1,10 @@
+-Q _build/default/theories ficus
+-Q _build/default/theories_pure pureficus
+-Q _build/default/case_studies case_studies
+
+-arg -w
+-arg -redundant-canonical-projection
+-arg -w
+-arg -notation-incompatible-prefix
+-arg -w
+-arg -notation-both-format-and-spaces

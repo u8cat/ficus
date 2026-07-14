@@ -1,0 +1,18 @@
+name: "rocq-ficus"
+synopsis: "An extensible program logic based on effect handlers"
+opam-version: "2.0"
+maintainer: "Anonymous"
+bug-reports: "Anonymous"
+authors: [ "Anonymous" ]
+homepage: "none"
+license: "LGPL-3.0-or-later"
+build: [dune build --profile dev "rocq-ficus.install"]
+install: [dune install rocq-ficus]
+remove: [ "sh" "-c" "rm -rf '%{lib}%/coq/user-contrib/rocq-ficus" ]
+depends: [
+  "rocq-core" { (= "9.1.0") }
+  "rocq-stdlib"
+  "rocq-iris" { (= "4.5.0") }
+  "rocq-stdpp" { (= "1.13.0") }
+  "coq-autosubst" { (= "dev") }
+]

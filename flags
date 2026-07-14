@@ -1,0 +1,6 @@
+-w
+-redundant-canonical-projection
+-w
+-notation-incompatible-prefix
+-w
+-notation-both-format-and-spaces
