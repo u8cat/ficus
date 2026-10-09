@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import ltac_tactics.
 From ficus.program_logic Require Import weakest_precondition basic_reasoning_rules state_reasoning.
 From ficus.language Require Export peff_lang.
@@ -18,7 +24,7 @@ Inductive effect_atomic_def: expr → val → nat → Prop :=
 | effect_atom_step e e' eff n :
 pure_prim_step e e' → effect_atomic_def e' eff n → effect_atomic_def e eff (S n).
 
-(* An expression is effect-atomic iff it determinstically reduces to
+(* An expression is effect-atomic iff it deterministically reduces to
 “Eff eff []” in n steps. *)
 Class EffectAtomic e eff n :=
 effect_atomic : effect_atomic_def e eff n.
@@ -26,7 +32,7 @@ effect_atomic : effect_atomic_def e eff n.
 Global Hint Mode EffectAtomic + - - : typeclass_instances.
 Global Hint Mode EffectAtomic - + - : typeclass_instances.
 
-(* Auxiluary class for typeclass searching.
+(* Auxiliary class for typeclass searching.
 Parameter [Ψ] is used to determine the input parameter [Ψ_target] of
 [LiftProtocol]. It should be treated as an output parameter. *)
 Class EffectAtomicProt {Σ} (e : expr) (Ψ : iEff Σ) := {}.
@@ -73,8 +79,8 @@ Section generic_rules.
       + apply Hlift.
   Qed.
 
-  (* A variant of [lift_ewp] that manually specifiy Ψ_target. This is useful
-    when the lemma used to solve [EWP e <| Ψ' |>] is known, e.g., ewp_apply
+  (* A variant of [lift_ewp] that manually specifies Ψ_target. This is useful
+    when the lemma used to solve [EWP e <| Ψ' |>] is known, e.g., the ewp_apply
     tactic uses this variant. *)
   Lemma lift_ewp' Ψ_target Ψ W_begin W_end Ψ' Post e eff n W Φ :
     EffectAtomic e eff n →

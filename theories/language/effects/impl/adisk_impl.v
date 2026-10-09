@@ -1,4 +1,9 @@
 (* adisk_impl.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 (* From ficus.lib Require Import bounded_map. *)
 From iris.proofmode Require Import proofmode.
@@ -78,7 +83,7 @@ Section def.
       ([∗ map] l ↦ x ∈ D, adisk_pointsto_internal B l x.1 x.2) ∗
       state γ b ∗
       ⌜is_map b B⌝ ∗
-      ⌜dom B ⊆ dom D⌝ (* used by [writeback_spec] *) .
+      ⌜dom B ⊆ dom D⌝ (* used by [writeback_all_spec] *) .
 
   Lemma adisk_preinv_alloc `{hpreG: !adiskEpreS Σ} :
     ⊢ |==> ∃ _: adiskES Σ, effect_adisk_preinv.
@@ -313,7 +318,7 @@ Section verification.
       iSplit; first done.
       iPureIntro.
       by eapply Hresolved.
-    - (* extract [api l vc v] from "Hls" *)
+    - (* extract [adisk_pointsto_internal _ l vc v] from "Hls" *)
       assert (∃ vc_v, D!!l = Some vc_v) as [[vc v] HDl]. {
         fold (is_Some (D!!l)).
         apply elem_of_dom.

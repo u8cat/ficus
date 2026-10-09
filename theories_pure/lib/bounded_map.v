@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Import prelude gmap ssreflect.
 
 Local Open Scope Z_scope.
@@ -92,7 +98,7 @@ Section bdmap.
       auto with lia.
   Qed.
 
-  (* Compared to [lookup_bdmap_Some], this lemma relaxes the condition on [l] and [size]. *)
+  (* Compared to [lookup_bdmap], this lemma relaxes the condition on [l] and [size]. *)
   Lemma lookup_bdmap_1 size m l v : bdmap size m !! l = Some v → m !! l = v.
   Proof.
     intros H.

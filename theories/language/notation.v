@@ -1,8 +1,27 @@
 (* notation.v *)
+(* This file is originally part of Iris (heap_lang/notation.v), and it has
+   been modified for Hazel (language/notation.v) and then for Ficus.
 
-(* This file introduces notation for [peff_lang]. It is an adaptation of
-   theory [iris_heap_lang/notation.v] from the Iris project.
-*)
+   Copyright: Iris developers and contributors
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
+
+(* This file introduces notation for [peff_lang]. *)
 
 From iris.program_logic Require Import language.
 From ficus.language Require Export syntax.

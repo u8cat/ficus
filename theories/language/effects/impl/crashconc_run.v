@@ -1,4 +1,10 @@
-(* conc.v *)
+(* crashconc_run.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import gset coPset.
 From ficus.program_logic Require Import reasoning_rules.
@@ -213,8 +219,8 @@ Section verification.
         ewp_pures.
         iEval (rewrite crashEn_rewrite) in "Hres".
         rewrite -wupd_world_frame_l_post.
-        (* we need destruct "Hres" into [Φ res] and the full-mask; we can't directly
-          struct a wupd, so we instead first store the full-mask to the goal, and
+        (* we need to destruct "Hres" into [Φ res] and the full-mask; we can't directly
+          destruct a wupd, so we instead first store the full-mask to the goal, and
           then extract it from the goal. *)
         iMod "Hres" as "[Hoblig_token Hres]".
         iDestruct "Hoblig_token" as (ι') "[Hactivated◯ Hobι◯]".
@@ -265,8 +271,8 @@ Section verification.
       + (* Case 2: a child thread ends *)
         iEval (rewrite crashEn_rewrite) in "Hres".
         rewrite -wupd_world_frame_l_post.
-        (* we need destruct "Hres" into [Φ res] and the full-mask; we can't directly
-          struct a wupd, so we instead first store the full-mask to the goal, and
+        (* we need to destruct "Hres" into [Φ res] and the full-mask; we can't directly
+          destruct a wupd, so we instead first store the full-mask to the goal, and
           then extract it from the goal. *)
         iMod "Hres" as "[Hoblig_token Hres]".
         iDestruct "Hoblig_token" as (ι') "[Hactivated◯ Hobι◯]".

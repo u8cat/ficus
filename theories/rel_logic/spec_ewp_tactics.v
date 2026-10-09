@@ -1,4 +1,24 @@
-(* tactics.v *)
+(* spec_ewp_tactics.v *)
+(* This file is part of Ficus. Parts of this file are adapted from Hazel
+   (program_logic/tactics.v).
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* In this file, we define simple tactics for manipulating a weakest
    precondition. In particular, we wish to automate two kinds of reasoning:
@@ -20,13 +40,13 @@ From ficus.rel_logic Require Export spec_ewp.
 
 (* -------------------------------------------------------------------------- *)
 
-(* Tactics [reshape_expr_*] reshapes [e] to [fill e' K] such that [tac K e'] succeeds.
-   When there exist multiple possible reshaping, [reshape_expr_least] chooses the least
+(* Tactics [reshape_expr_*] reshape [e] to [fill K e'] such that [tac K e'] succeeds.
+   When there exist multiple possible reshapings, [reshape_expr_least] chooses the least
    [e'] and [reshape_expr_greatest] chooses the greatest [e']. *)
 Ltac reshape_expr_least e tac :=
   (* Context constructed by [add_item] has *small* context item in the front,
      while the context used by [fill] has *large* context item in the front.
-     For compatability with [fill], the tactic reverses the context before calling [tac].*)
+     For compatibility with [fill], the tactic reverses the context before calling [tac].*)
   let reverse_ctx k :=
     let rec go acc k :=
       match k with
@@ -90,9 +110,9 @@ Ltac reshape_expr_greatest e tac :=
   with add_item f k e := go (f :: k) e
   in go ([] : ectx) e.
 
-(** [EWP]-Specific Tactics. *)
+(** [SEWP]-Specific Tactics. *)
 
-(* This class is switch on whether [sewp_pure_core] unfolds function definitions. *)
+(* This class is a switch on whether [sewp_pure_core] unfolds function definitions. *)
 Class UnfoldFunctionDefinition := { }.
 Local Definition UnfoldFunctionDefinition_instance : UnfoldFunctionDefinition. done. Defined.
 
@@ -158,7 +178,7 @@ Tactic Notation "sewp_bind" open_constr(efoc) :=
       | _ => unify e' efoc; sewp_bind_core K
       end)
           | fail 1 "sewp_bind: cannot find" efoc "in" e ]
-  | _ => fail "sewp_bind: not a 'ewp'"
+  | _ => fail "sewp_bind: not a 'sewp'"
   end.
 
 Tactic Notation "sewp_pure" open_constr(efoc) :=
@@ -175,7 +195,7 @@ Tactic Notation "sewp_pure" open_constr(efoc) :=
         try iApply sewp_value
       )
           | fail 1 "sewp_pure: cannot find" efoc "in" e ]
-  | _ => fail "sewp_pure: not a 'ewp'"
+  | _ => fail "sewp_pure: not a 'sewp'"
   end.
 
 Tactic Notation "sewp_pure" := sewp_pure _.
@@ -193,7 +213,7 @@ Tactic Notation "sewp_pure" open_constr(efoc) "credit:" constr(Hcred) :=
         try iApply sewp_value
       )
           | fail 1 "sewp_pure: cannot find" efoc "in" e ]
-  | _ => fail "sewp_pure: not a 'ewp'"
+  | _ => fail "sewp_pure: not a 'sewp'"
   end.
 
 Tactic Notation "sewp_pure" "credit:" constr(Hcred) := sewp_pure _ credit: Hcred.
@@ -222,7 +242,7 @@ Tactic Notation "sewp_apply" open_constr(lem) :=
         try iEval (simpl (fill _ _))
       )
           | let P := type of lem in fail 1 "sewp_apply: cannot apply" lem "in" P ]
-  | _ => fail "sewp_apply: not a 'ewp'"
+  | _ => fail "sewp_apply: not a 'sewp'"
   end.
 
 Tactic Notation "sewp_apply" open_constr(lem) "as" constr(pat) :=

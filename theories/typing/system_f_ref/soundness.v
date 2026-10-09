@@ -1,4 +1,12 @@
 (** Logical relation is sound w.r.t. the contextual refinement. *)
+(* This file is originally part of ReLoC (typing/soundness.v), and it has been
+   modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.program_logic Require Import weakestpre adequacy.
 From ficus.program_logic Require Export adequacy.
@@ -29,7 +37,7 @@ Proof.
   iApply state_run_spec.
   iIntros (γ) "Hγ".
   ewp_pures.
-  (* FIXME: why I have to specify (⊥:iWorld Σ) to trigger typeclass search? *)
+  (* FIXME: why do I have to specify (⊥:iWorld Σ) to trigger typeclass search? *)
   iMod (spec_prot_state_run (spec := spec _) _ _ ⊥ (⊥:iWorld Σ) with "[Hs]") as (γ') "[Hγ' Hs]".
   { iExists []. iFrame. iApply spec_handler_ctx_nil. }
   sp_pures.
@@ -86,7 +94,7 @@ Proof.
   eapply logrel_adequate; eauto.
 Qed.
 
-Theorem F_mu_ref_conc_typesfety e e' τ :
+Theorem F_mu_ref_typesafety e e' τ :
   ∅ ⊢ₜ e : τ →
   rtc erased_step ([close_off e], ()) ([e'], ()) →
   is_Some (to_val e') ∨ reducible e' ().

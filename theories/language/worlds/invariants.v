@@ -1,4 +1,12 @@
 (* invariants.v *)
+(* This file is adapted from Iris (base_logic/lib/wsat.v,
+   base_logic/lib/invariants.v).
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Export namespaces.
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import gmap_view gset coPset.
@@ -24,7 +32,7 @@ Global Instance subG_invEΣ {Σ} : subG invEΣ Σ → invEpreS Σ.
 Proof. solve_inG. Qed.
 
 (* ==================================================================*)
-(* Update Modality *)
+(* Invariants *)
 
 Section definition.
   Context `{!wupdGS Σ, !invES Σ}.

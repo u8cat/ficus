@@ -1,4 +1,10 @@
-(* CrashTrigger triggers effect CRASH whenever it receives an effect. *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* CrashTrigger may trigger effect CRASH whenever it receives an effect. *)
 
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules.

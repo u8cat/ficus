@@ -1,4 +1,12 @@
 (* heap.v: indexed mutable states *)
+(* This file is part of Ficus. The points-to and proofmode sections of this
+   file are adapted from Iris (heap_lang/primitive_laws.v,
+   heap_lang/proofmode.v).
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import coq_tactics base ltac_tactics classes.
 From iris.bi.lib Require Import fractional.
@@ -428,7 +436,7 @@ Tactic Notation "ewp_alloc" ident(l) "as" constr(H) :=
   let finish _ :=
     first [intros l | fail 1 "ewp_alloc:" l "not fresh"];
     lazymatch goal with
-    | |- False => fail 1 "wp_alloc:" H "not fresh"
+    | |- False => fail 1 "ewp_alloc:" H "not fresh"
     | _ => simpl; iDestructHyp Htmp as H
     end in
   ewp_pures;
@@ -440,7 +448,7 @@ Tactic Notation "ewp_alloc" ident(l) "as" constr(H) :=
       |fail 1 "ewp_alloc: cannot find 'Alloc' in" e];
       [tc_solve
       |finish (); try ewp_value]
-  | _ => fail "ewp_alloc: not a 'ewp'"
+  | _ => fail "ewp_alloc: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_free" :=
@@ -457,13 +465,13 @@ Tactic Notation "ewp_free" :=
       [tc_solve
       |solve_pointsto ()
       |simpl; try ewp_value]
-  | _ => fail "ewp_free: not a 'ewp'"
+  | _ => fail "ewp_free: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_load" :=
   let solve_pointsto _ :=
     let l := match goal with |- _ = Some (_, (?l ↦{_} _)%I) => l end in
-    iAssumptionCore || fail "ewp_read: cannot find " l " ↦ _" in
+    iAssumptionCore || fail "ewp_load: cannot find " l " ↦ _" in
   ewp_pures;
   lazymatch goal with
   | |- envs_entails _ (ewp_def ?W1 ?W2 ?e ?Ψ ?ϕ) =>
@@ -474,7 +482,7 @@ Tactic Notation "ewp_load" :=
       [tc_solve
       |solve_pointsto ()
       |simpl; try ewp_value]
-  | _ => fail "ewp_load: not a 'ewp'"
+  | _ => fail "ewp_load: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_store" :=
@@ -491,7 +499,7 @@ Tactic Notation "ewp_store" :=
       [tc_solve
       |solve_pointsto ()
       |simpl; try ewp_value]
-  | _ => fail "ewp_store: not a 'ewp'"
+  | _ => fail "ewp_store: not an 'ewp'"
   end.
 
 Global Hint Constructors heapEC: typeclass_instances.

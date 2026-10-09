@@ -1,4 +1,9 @@
 (* state.v: a global mutable state *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import coq_tactics base ltac_tactics classes.
 From iris.algebra Require Import excl_auth.
@@ -204,7 +209,7 @@ Tactic Notation "ewp_read" :=
       [tc_solve
       |solve_state ()
       |simpl; try ewp_value]
-  | _ => fail "ewp_read: not a 'ewp'"
+  | _ => fail "ewp_read: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_write" :=
@@ -221,7 +226,7 @@ Tactic Notation "ewp_write" :=
       [tc_solve
       |solve_state ()
       |simpl; try ewp_value]
-  | _ => fail "ewp_write: not a 'ewp'"
+  | _ => fail "ewp_write: not an 'ewp'"
   end.
 
 Global Hint Constructors stateEC: typeclass_instances.

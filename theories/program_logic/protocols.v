@@ -1,4 +1,24 @@
 (* protocols.v *)
+(* This file is originally part of Hazel (program_logic/protocols.v), and it
+   has been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This file introduces the notion of _protocols_. A protocol describes
    the effects that a program may perform. It does so by describing a relation
@@ -255,7 +275,7 @@ Definition iEff_filter := iEff_filter_aux.(unseal).
 Definition iEff_filter_eq : @iEff_filter = @iEff_filter_def :=
   iEff_filter_aux.(seal_eq).
 Arguments iEff_filter {_} _ _%_ieff.
-Instance: Params (@iEff_marker) 1 := {}.
+Instance: Params (@iEff_filter) 1 := {}.
 
 (* Protocol sum. *)
 Program Definition iEff_sum_def {Σ} (e1 e2 : iEff Σ) : iEff Σ :=

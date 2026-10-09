@@ -1,4 +1,10 @@
-(* This file is adapted from iris_heap_lang/lib/increment.v with a few minor modifications. *)
+(* This file is originally part of Iris (heap_lang/lib/increment.v), and it
+   has been modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.bi.lib Require Import fractional.
 From iris.proofmode Require Import proofmode.

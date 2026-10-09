@@ -1,4 +1,10 @@
-(* net.v: A model of network for distributed system. *)
+(* net.v: A model of networks for distributed systems. *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 (* A distributed system consists of multiple nodes connected by an unreliable
  * network. Each node is identified by an address. A node can send
  * a message to an address or receive a message sent to itself. The network can
@@ -15,7 +21,7 @@ Definition EFF_RECV : Z := 0x41a2675f.
 Definition Send : val := λ: "from" "to" "msg", do: (#EFF_SEND, ("from", "to", "msg")).
 Definition Recv : val := λ: "to", do: (#EFF_RECV, "to").
 
-(* package ::= (from_address,to_addres,msg) *)
+(* package ::= (from_address,to_address,msg) *)
 Definition package : Set := Z * Z * Z.
 
 Class netEpreS (Σ : gFunctors) := {

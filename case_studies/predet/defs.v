@@ -1,6 +1,11 @@
-(* predet/defs.v — model soundness via *structural* translation.
+(* predet/defs.v — model soundness via *structural* translation. *)
+(* This file is part of Ficus.
 
-   New approach: the Ficus user program performs the [do:]-effects
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* The Ficus user program performs the [do:]-effects
    [nondet.Pick]/[primproph.Observe] (NOT the Ficus primitives), so [translate]
    is a pure structural homomorphism onto PureFicus over the shared fragment.
    The primitives [Pick]/[Observe] are forbidden in user code by [wf] and appear

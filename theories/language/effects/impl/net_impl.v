@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import auth mra gmap_view.
 From ficus.program_logic Require Import reasoning_rules.
@@ -339,7 +345,7 @@ Section proof.
     iDestruct (buffer_in_message_destruct pack with "Hbinm") as (from msg) "[[-> %HinM] Hbinm]"; first done.
     ewp_pures.
 
-    (* close "Huffer" *)
+    (* close "Hbuffer" *)
     iDestruct (big_sepM_delete with "[$Hbuffer $Hminb $Hbinm]") as "Hbuffer"; [done..|].
     iModIntro.
     iApply ("HΦ" with "[-HM◯] [$HM◯]").

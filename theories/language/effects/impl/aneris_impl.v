@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import base proofmode classes.
 From iris.algebra Require Import excl_auth gmap_view.
 From iris.base_logic Require Import ghost_map.
@@ -15,7 +21,7 @@ Section def.
   Section inv.
     Context `{hG : !anerisES Σ}.
 
-    (* every message that was transmitted but not received satisifies φ *)
+    (* every message that was transmitted but not received satisfies φ *)
     Definition protocol_inv (MSG : gmap package bool) (PROTO : gmap Z (package -d> iProp Σ)) : iProp Σ :=
       [∗ map] pack↦is_received ∈ MSG, ∃ φ, ⌜PROTO !! pack.1.2 = Some φ⌝ ∗
         if (is_received : bool) then emp else ▷ φ pack.
@@ -111,7 +117,7 @@ Section def.
     rewrite !big_sepM_list_to_map; [|solve_nodup..].
     rewrite !big_opL_fmap /=.
 
-    (* create ipES instance *)
+    (* create anerisES instance *)
     remember {| anerisES_inG:=hpreG; aneris_proto_name:=γ_proto;
       aneris_history_name:=γ_his; aneris_net_name:=γ_net; aneris_msg_name:=γ_msg |} as hG eqn:HeqhG.
     replace γ_proto with (aneris_proto_name hG) by by subst.
@@ -444,7 +450,7 @@ Section proof.
 
     ewp_pures.
 
-    (* close "Huffer" *)
+    (* close "Hbuffer" *)
     iDestruct (big_sepMS_delete with "[$HBUF]") as "HBUF"; first done.
     { iPureIntro. exists from,msg. split; first done.
     by rewrite /MSG' lookup_insert_eq. }

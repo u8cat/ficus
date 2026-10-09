@@ -1,4 +1,10 @@
 (* prophheap.v: atomheap + proph *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 
 From stdpp Require Import namespaces.
 From iris.proofmode Require Import proofmode.
@@ -89,7 +95,7 @@ Definition heapOp_to_val (op : heapOp) : val :=
   | heapOpFAA v => (#4,v)
   end.
 Global Arguments heapOp_to_val : simpl never.
-Global Instance heapOp_to_lit_inj : Inj (=) (=) heapOp_to_val.
+Global Instance heapOp_to_val_inj : Inj (=) (=) heapOp_to_val.
 Proof. by intros [|?|??|?|?] [|?|??|?|?] Heq; simplify_eq. Qed.
 
 

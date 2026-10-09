@@ -1,9 +1,16 @@
-(* predet/model_soundness.v — Phase D: the simulation relation [corr] and its
-   preservation under the run-handler transitions, combining the Ficus- and
-   PureFicus-side reductions (handlers / handlers_p) via the structural
-   commutation (simulation). Run-handler files are [Require]d (not [Import]ed) so
-   their unqualified Ficus/PureFicus language imports do not clash here; we use
-   the [F.]/[P.] aliases from [defs]. *)
+(* predet/model_soundness.v — the simulation relation and model soundness. *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* The simulation relation [corr] and its preservation under the run-handler
+   transitions, combining the Ficus- and PureFicus-side reductions (handlers /
+   handlers_p) via the structural commutation (simulation). Run-handler files
+   are [Require]d (not [Import]ed) so their unqualified Ficus/PureFicus
+   language imports do not clash here; we use the [F.]/[P.] aliases from
+   [defs]. *)
 
 From stdpp Require Import binders strings.
 From iris.proofmode Require Import proofmode.
@@ -629,8 +636,8 @@ Section safety.
   Hypothesis Hyp :
     ∀ b, @adequate PL.peff_lang NotStuck (Hctx_P b (translate e0)) tt (λ v _, φ v).
 
-  (* Any [Good] Ficus state is not stuck, and any value it reaches is the
-     translation-image of a postcondition-satisfying PureFicus value. *)
+  (* Any [Good] Ficus state is not stuck, and any value it reaches translates
+     to a postcondition-satisfying PureFicus value. *)
   Lemma Good_safe F :
     Good e0 F →
     @not_stuck FL.peff_lang F () ∧ (∀ v, F = F.Val v → φ (translateV v)).

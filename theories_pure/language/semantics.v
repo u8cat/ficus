@@ -1,9 +1,28 @@
 (* semantics.v *)
+(* This file is originally part of Hazel (language/semantics.v), and it has
+   been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This file formalizes the small-step operational semantics of [peff_lang] as
-   a binary relation on _configurations_, which are pairs of an expression [e]
-   and a store [σ]. The semantics is mostly standard except for the constructs
-   related to effects and handlers:
+   a relation on expressions. The semantics is mostly standard except for the
+   constructs related to effects and handlers:
 
    (1) The construct [Eff v k] formalizes the capture of the evaluation
        context in a small-step semantics. If [Eff v k] evaluates under
@@ -13,14 +32,14 @@
        expression [TryWith (Eff v k) h r] reduces to [h v (ContV k)].
        In sum, we have the following rules:
 
-                  (f (Eff v k) , σ) --> (Eff v (f :: k) , σ)
-        (TryWith (Eff v k) h r , σ) --> (h v (ContV k) , σ)
+                  f (Eff v k) --> Eff v (f :: k)
+        TryWith (Eff v k) h r --> h v (ContV k)
 
    (2) The construct [ContV k] reduces to [fill k v] (the "filling of the
        context [k] with [v]") when applied to a value [v]. In sum,
        we have the following rule:
 
-                      (ContV k, σ]) --> (fill k v, σ)
+                      ContV k v --> fill k v
 
 *)
 
@@ -376,7 +395,7 @@ Inductive head_step : expr → expr → Prop :=
   | LabelEffS v k :
      head_step (Label (Eff v k))
              (Eff v (LabelCtx :: k))
-  (* EffCtx. *)
+  (* DoCtx. *)
   | DoEffS v k :
      head_step (Do (Eff v k))
             (Eff v (DoCtx :: k)).
@@ -482,7 +501,7 @@ Proof.
     by exists e''.
 Qed.
 
-(* If the first redex is a label, then the label must not in set L *)
+(* If the first redex is a label, then the label must be in set L *)
 Fixpoint label_permitted (e : expr) (L : coPset) :=
   match e with
   | Label (Val (LitV (LitInt z))) => bool_decide ((0 < z)%Z ∧ Z.to_pos z ∈ L)

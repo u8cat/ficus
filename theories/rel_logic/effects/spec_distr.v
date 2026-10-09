@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.bi Require Import fixpoint_mono.
 From ficus.lib Require Import bounded_map.
@@ -242,7 +248,7 @@ Section spec_distr.
   Local Existing Instance spec_handler_ctx_pre_mono.
 
   (* We must make sure the [EFF_RECV] part of the protocol is exactly (RECV_none<+>RECV_some)
-     because the postcondition of [EFF_RECV] receive must be trivially true. *)
+     because the postcondition of [EFF_RECV] must be trivially true. *)
   Lemma spec_node_to_prot γ ts e W :
     spec_node γ ts e -∗
     spec_node_prot γ ts e (W_DISTR_CTX γ W) (SPEC_DISTR γ (is_main ts)).

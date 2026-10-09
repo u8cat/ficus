@@ -1,4 +1,12 @@
 (** Interpretations for System F_mu_distr types *)
+(* This file is originally part of ReLoC (typing/interp.v), and it has been
+   modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From Autosubst Require Import Autosubst.
 From iris.algebra Require Export list.
 From iris.proofmode Require Import proofmode.
@@ -10,7 +18,7 @@ From ficus.typing.system_f_distr Require Export types.
 From ficus.language.worlds Require Export invariants.
 From ficus.rel_logic.effects Require Export spec_distr.
 
-(** * Interpretation of System F_mu_ref_conc types *)
+(** * Interpretation of System F_mu_distr types *)
 Section semtypes.
   Context `{!relocGS Σ}.
 
@@ -72,7 +80,7 @@ Section semtypes.
 
 End semtypes.
 
-(** ** Properties of the type inrpretation w.r.t. the substitutions *)
+(** ** Properties of the type interpretation w.r.t. the substitutions *)
 Section interp_ren.
   Context `{!relocGS Σ}.
   Implicit Types Δ : list (lrel Σ).

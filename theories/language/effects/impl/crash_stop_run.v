@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 (* Handle effect [CRASH].
 The evaluation of an expression will terminate after a CRASH *)
 
@@ -17,7 +23,7 @@ Definition crash_stop_run: val := λ: "main",
       if: "eff" = #EFF_CRASH then
         crash_impl #();; NONE
       else if: "eff" = #EFF_NEWPROPH then
-        "k" (new_prophy_impl #())
+        "k" (new_proph_impl #())
       else if: "eff" = #EFF_RESOLVE_PROPH then
         "k" (resolve_proph_impl "val".(Fst).(Fst) "val".(Fst).(Snd) "val".(Snd))
       else "k" (do: "args")
@@ -72,7 +78,7 @@ Section v.
         by iLeft.
       + rewrite NEWPROPH_eq. iDestruct "HΨ" as "(->&Hk)".
         ewp_switch.
-        ewp_apply (new_prophy_impl_spec with "[$]") as (p vs) "Hprophmap_inv Hproph".
+        ewp_apply (new_proph_impl_spec with "[$]") as (p vs) "Hprophmap_inv Hproph".
         iApply ("Hk" with "[$]").
         iApply "IH". iFrame.
       + rewrite RESOLVE_PROPH_eq. iDestruct "HΨ" as "(%v & %p & %w & %vs & (->&Hproph&Hk))".

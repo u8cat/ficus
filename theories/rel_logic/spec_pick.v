@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From ficus.rel_logic Require Export spec_ewp spec_ewp_tactics.
 From ficus.language Require Import arith.
@@ -6,33 +12,6 @@ From ficus.rel_logic Require Import spec_arith.
 
 Section spec_pick.
   Context `{!wupdGS Σ, !spec_gen spec}.
-
-  Lemma sewp_nondet_bits_nat (m x : nat) W Ψ :
-    x < 2 ^ m →
-    ∀ Φ, Φ #x -∗ SEWP nondet_bits #m @ W <| Ψ |> {{ Φ }}.
-  Proof.
-    revert x. induction m as [|m IH]; intros x Hx Φ; iIntros "HΦ".
-    - sewp_rec. sewp_pures.
-      assert (x = 0) as -> by (simpl in Hx; lia).
-      by iApply "HΦ".
-    - sewp_rec. sewp_pures.
-      sewp_apply (sewp_pick (Nat.odd x)).
-      pose proof (Nat.div2_odd x) as Hxeq.
-      rewrite Nat.pow_succ_r' in Hx.
-      destruct (Nat.odd x) eqn:Hodd; simpl Nat.b2n in Hxeq; sewp_pures.
-      + iApply (sewp_bind [BinOpLCtx PlusOp #1; BinOpLCtx MultOp #2]); [done|].
-        replace (Z.of_nat (S m) - 1)%Z with (Z.of_nat m) by lia.
-        iApply (IH (Nat.div2 x) ltac:(lia)).
-        sewp_pures.
-        replace (Z.of_nat (Nat.div2 x) * 2 + 1)%Z with (Z.of_nat x) by lia.
-        by iApply "HΦ".
-      + iApply (sewp_bind [BinOpLCtx PlusOp #0; BinOpLCtx MultOp #2]); [done|].
-        replace (Z.of_nat (S m) - 1)%Z with (Z.of_nat m) by lia.
-        iApply (IH (Nat.div2 x) ltac:(lia)).
-        sewp_pures.
-        replace (Z.of_nat (Nat.div2 x) * 2 + 0)%Z with (Z.of_nat x) by lia.
-        by iApply "HΦ".
-  Qed.
 
   Lemma sewp_bit_length_nat (n : nat) W Ψ Φ :
     Φ #(Nat.log2 (Nat.double n)) -∗ SEWP bit_length #n @ W <| Ψ |> {{ Φ }}.
@@ -78,6 +57,35 @@ Section spec_pick.
         rewrite Nat.land_odd_odd Nat.land_0_r //.
   Qed.
 
+(*************** Begin LLM-generated code. ****************)
+(*     Claude Opus 4.8 (1M context, xhigh, v2.1.177)      *)
+  Lemma sewp_nondet_bits_nat (m x : nat) W Ψ :
+    x < 2 ^ m →
+    ∀ Φ, Φ #x -∗ SEWP nondet_bits #m @ W <| Ψ |> {{ Φ }}.
+  Proof.
+    revert x. induction m as [|m IH]; intros x Hx Φ; iIntros "HΦ".
+    - sewp_rec. sewp_pures.
+      assert (x = 0) as -> by (simpl in Hx; lia).
+      by iApply "HΦ".
+    - sewp_rec. sewp_pures.
+      sewp_apply (sewp_pick (Nat.odd x)).
+      pose proof (Nat.div2_odd x) as Hxeq.
+      rewrite Nat.pow_succ_r' in Hx.
+      destruct (Nat.odd x) eqn:Hodd; simpl Nat.b2n in Hxeq; sewp_pures.
+      + iApply (sewp_bind [BinOpLCtx PlusOp #1; BinOpLCtx MultOp #2]); [done|].
+        replace (Z.of_nat (S m) - 1)%Z with (Z.of_nat m) by lia.
+        iApply (IH (Nat.div2 x) ltac:(lia)).
+        sewp_pures.
+        replace (Z.of_nat (Nat.div2 x) * 2 + 1)%Z with (Z.of_nat x) by lia.
+        by iApply "HΦ".
+      + iApply (sewp_bind [BinOpLCtx PlusOp #0; BinOpLCtx MultOp #2]); [done|].
+        replace (Z.of_nat (S m) - 1)%Z with (Z.of_nat m) by lia.
+        iApply (IH (Nat.div2 x) ltac:(lia)).
+        sewp_pures.
+        replace (Z.of_nat (Nat.div2 x) * 2 + 0)%Z with (Z.of_nat x) by lia.
+        by iApply "HΦ".
+  Qed.
+
   Lemma sewp_nondet_int_nat (n z : nat) W Ψ Φ :
     z < n →
     Φ #z -∗ SEWP nondet_int #n @ W <| Ψ |> {{ Φ }}.
@@ -95,5 +103,6 @@ Section spec_pick.
     replace (Z.of_nat z `rem` Z.of_nat n)%Z with (Z.of_nat z); first by iApply "HΦ".
     rewrite Z.rem_small; lia.
   Qed.
+(**************** End LLM-generated code. *****************)
 
 End spec_pick.

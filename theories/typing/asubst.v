@@ -1,4 +1,10 @@
 (** Autosubst helper lemmata *)
+(* This file is originally part of ReLoC (prelude/asubst.v), and it is now
+   part of Ficus.
+
+   Copyright: ReLoC developers and contributors
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From Autosubst Require Export Autosubst.
 From iris.prelude Require Export prelude.
 

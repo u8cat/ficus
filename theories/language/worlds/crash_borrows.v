@@ -1,4 +1,9 @@
 (* Crash borrow *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import proofmode reduction.
 From iris.algebra Require Import gmap_view excl_auth gset coPset.
@@ -531,7 +536,7 @@ Section world.
       iIntros "(HQ & HR & HRs)".
       iApply "Hc". iFrame "HRs".
       iApply (big_sepM_delete _ OB ι R'); first done.
-      (* FIXME: [generlize] used by [iRewriteFindPred] fails mysteriously  *)
+      (* FIXME: [generalize] used by [iRewriteFindPred] fails mysteriously  *)
       change (▷ R' ∗ ([∗ map] y ∈ delete ι OB, ▷ y))%I with ((λ b, b ∗ ([∗ map] y ∈ delete ι OB, ▷ y))%I (▷ R')%I).
       iRewrite "HOBeq".
       iEval (rewrite (big_sepM_insert_delete)) in "HQ".
@@ -573,7 +578,7 @@ Section world.
       iIntros "(HQ & HR & HRs)".
       iApply "Hc". iFrame "HRs".
       iApply (big_sepM_delete _ OB ι R'); first done.
-      (* FIXME: [generlize] used by [iRewriteFindPred] fails mysteriously  *)
+      (* FIXME: [generalize] used by [iRewriteFindPred] fails mysteriously  *)
       change (▷ R' ∗ ([∗ map] y ∈ delete ι OB, ▷ y))%I with ((λ b, b ∗ ([∗ map] y ∈ delete ι OB, ▷ y))%I (▷ R')%I).
       iRewrite "HOBeq".
       iEval (rewrite (big_sepM_insert_delete)) in "HQ".
@@ -1248,7 +1253,7 @@ Proof.
   iDestruct "Hw" as (I ιs' R') "(Hw & Hob● & Hobset● & Hr● & HI & Hc)".
   iAssert (ownE ⊤ ∗ [∗ map] PR ∈ I, ▷ PR.2)%I with "[HE HI]" as "[_ HI]". {
     rewrite !big_opM_map_to_list.
-    (* FIXME: why I have to manually [rewrite -HeqL]? *)
+    (* FIXME: why do I have to manually [rewrite -HeqL]? *)
     remember (map_to_list I) as L eqn:HeqL. rewrite -HeqL. clear HeqL I.
     iInduction L as [|l L] "IHL".
     - rewrite !big_opL_nil. iFrame.
@@ -1267,7 +1272,7 @@ Proof.
       iDestruct 1 as (Rc'' Hlookup') "HRc''".
       rewrite Hlookup in Hlookup'. by inversion Hlookup'. }
     rewrite !big_sepM_dom Heqdom -!big_sepM_dom !big_opM_map_to_list.
-    (* FIXME: but why I don't need to [rewrite -HeqL] now? *)
+    (* FIXME: but why don't I need to [rewrite -HeqL] now? *)
     remember (map_to_list ιs) as L eqn:HeqL. clear HeqL.
     iInduction L as [|l L] "IHL".
     - rewrite !big_opL_nil. iFrame.

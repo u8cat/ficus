@@ -1,4 +1,12 @@
-(* This file is adapted from iris_examples/logatom/herlihy_wing_queue/hwq.v with minor modifications. *)
+(* This file is originally part of the Iris examples
+   (logatom/herlihy_wing_queue/hwq.v, logatom/herlihy_wing_queue/spec.v),
+   and it has been modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 
 From iris.algebra Require Import numbers excl auth list gset gmap agree csum.
 From iris.bi.lib Require Import fractional.

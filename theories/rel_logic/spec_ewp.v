@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import ltac_tactics.
 From iris.bi Require Export fixpoint_mono big_op.
 From iris.program_logic Require Export weakestpre.
@@ -130,9 +136,6 @@ Section sewp_theory.
     SEWP of_eff v k @ W <| Ψ |> {{ Φ }}.
   Proof. rewrite sewp_eff_eq. iIntros "$". Qed.
 
-  (* This principle is only sound if multi-shot effects (and continuations) are disallowed. Recall
-     that when a protocol is not specified the default one is ⊥. *)
-
   Lemma sewp_smono (W W' : iWorld Σ) Ψ Ψ' Φ Φ' e :
     (W ⊑ W')%iworld →
     SEWP e @ W <| Ψ |> {{ Φ }} -∗
@@ -202,7 +205,7 @@ Section sewp_theory.
     SEWP e @ W <| Ψ |> {{ Φ }}.
   Proof. by iIntros "He"; iApply (sewp_mono with "He"); auto. Qed.
 
-  #[global] Instance is_except_0_ewp W e Φ Ψ :
+  #[global] Instance is_except_0_sewp W e Φ Ψ :
     TCEq (to_eff e) None →
     IsExcept0 (SEWP e @ W <| Ψ |> {{ Φ }}).
   Proof.
@@ -210,7 +213,7 @@ Section sewp_theory.
     iIntros "H". iApply wupd_sewp. by iMod "H".
   Qed.
 
-  #[global] Instance elim_modal_bupd_ewp p W e P Φ Ψ :
+  #[global] Instance elim_modal_bupd_sewp p W e P Φ Ψ :
     TCEq (to_eff e) None →
     ElimModal True p false (|==> P) P
       (SEWP e @ W <| Ψ |> {{ Φ }})
@@ -234,7 +237,7 @@ Section sewp_theory.
     iApply wupd_sewp.
   Qed.
 
-  #[global] Instance add_modal_fupd_sewp W e P Φ Ψ :
+  #[global] Instance add_modal_wupd_sewp W e P Φ Ψ :
     TCEq (to_eff e) None →
     AddModal (|=⟨W⟩=> P) P (SEWP e @ W <| Ψ |> {{ Φ }}).
   Proof. intros. rewrite /AddModal wupd_frame_r bi.wand_elim_r. iApply wupd_sewp. Qed.

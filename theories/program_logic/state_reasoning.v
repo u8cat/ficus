@@ -1,4 +1,24 @@
 (* state_reasoning.v *)
+(* This file is originally part of Hazel (program_logic/state_reasoning.v),
+   and it has been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 From stdpp Require Import gmap.
 From iris.proofmode Require Import ltac_tactics.
@@ -79,10 +99,10 @@ Instance subG_heapPreG {Σ} : subG heapΣ Σ → heapGpreS Σ.
 Proof. solve_inG. Qed.
 
 (* This type class, in addition to formalizing which cameras are
-   available in [Σ], includes fixed ghost cells, such as [γ_heap]
-   and other ghost cells related to invariants. *)
+   available in [Σ], includes fixed ghost cells, such as the ghost
+   cell of the global prophecy. *)
 Class heapGS Σ := HeapGS {
-  (* [heapG_invG] is not an instance to ensure the canonicity [wupdGS] instance *)
+  (* [heapG_wupdG] is not an instance to ensure the canonicity of the [wupdGS] instance *)
   heapG_wupdG : wupdGS Σ;
   heapGS_proph_mapGS :: primitiveProphGS Σ;
 }.
@@ -102,9 +122,6 @@ Global Instance heapG_irisG `{!heapGS Σ} : mirisGS peff_lang Σ := {
   state_interp_mono _ _ _ _ := wupd_intro _ _
 }.
 
-
-(* -------------------------------------------------------------------------- *)
-(** Notation. *)
 
 (* ========================================================================== *)
 (** * Reasoning Rules. *)
@@ -152,7 +169,7 @@ Section reasoning_rules.
     - iPureIntro. rewrite /reducible //=.
       exists [v], (Val $ LitV LitUnit), σ, []. simpl.
       apply (Ectx_prim_step _ _ _ [] ((Observe v)) (Val $ LitV $ LitUnit)); try done.
-      apply ResolveS.
+      apply ObserveS.
     - iIntros (e' σ' Hstep) "Hcred".
       destruct Hstep as [k e1' e2' Heq1 Heq2 Hhead]; destruct k as [|f k];
       [| destruct f; try naive_solver ]; simpl in *; first last.

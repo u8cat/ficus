@@ -1,3 +1,11 @@
+(* This file is originally part of ReLoC (typing/types.v), and it has been
+   modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From Autosubst Require Export Autosubst.
 From stdpp Require Export stringmap fin_map_dom gmap.
 From ficus.language Require Export peff_lang.
@@ -30,7 +38,7 @@ Inductive EqType : type → Prop :=
 Global Instance Ids_type : Ids type. derive. Defined.
 Global Instance Rename_type : Rename type. derive. Defined.
 Global Instance Subst_type : Subst type. derive. Defined.
-Global Instance SubstLemmas_typer : SubstLemmas type. derive. Qed.
+Global Instance SubstLemmas_type : SubstLemmas type. derive. Qed.
 
 Definition binop_nat_res_type (op : bin_op) : option type :=
   match op with

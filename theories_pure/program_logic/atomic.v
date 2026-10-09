@@ -1,4 +1,11 @@
-(* Adapted from [iris/bi/lib/atomic.v] *)
+(* This file is originally part of Iris (bi/lib/atomic.v), and it has been
+   modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Import coPset namespaces.
 From iris.bi Require Export bi updates.
 From iris.bi.lib Require Import fixpoint_mono.
@@ -458,7 +465,7 @@ Tactic Notation "iAaccIntro" "with" constr(sel) :=
   | |- envs_entails _ (@atomic_acc ?Σ ?H ?TA ?TB ?Wo ?Wi ?α ?P ?β ?Φ) =>
     iApply (@aacc_intro Σ H TA TB Wo Wi α P β Φ with sel);
     first try world_solver; last iSplit
-  | _ => fail "iAAccIntro: Goal is not an atomic accessor"
+  | _ => fail "iAaccIntro: Goal is not an atomic accessor"
   end.
 
 (* From here on, prevent TC search from implicitly unfolding these. *)

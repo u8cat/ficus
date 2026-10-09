@@ -20,7 +20,7 @@ jobs:
 
     - uses: ocaml/setup-ocaml@v3
       with:
-        ocaml-compiler: 5.3.0
+        ocaml-compiler: 4.14.4
         dune-cache: true
 
     - name: Load cache
@@ -28,7 +28,7 @@ jobs:
       uses: actions/cache/restore@v5
       with:
         path: _opam
-        key: ${{ runner.os }}-opam-5.3.0-${{ hashFiles('*.opam') }}
+        key: ${{ runner.os }}-opam-4.14.4-${{ hashFiles('*.opam') }}
 
     - name: Add opam repositories
       if: steps.cache-opam-restore.outputs.cache-hit != 'true'
@@ -46,7 +46,7 @@ jobs:
       uses: actions/cache/save@v5
       with:
         path: _opam
-        key: ${{ runner.os }}-opam-5.3.0-${{ hashFiles('*.opam') }}
+        key: ${{ runner.os }}-opam-4.14.4-${{ hashFiles('*.opam') }}
 
     - name: Compile
       run: |

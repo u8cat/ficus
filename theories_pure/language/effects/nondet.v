@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.bi Require Import derived_laws.
 From pureficus.program_logic Require Import reasoning_rules.
@@ -34,7 +40,7 @@ Qed.
 End protocol.
 
 Class nondetEC {Σ} (Ψ: iEff Σ) := {
-  #[local] pickEC_PICK :: hasEff Ψ PICK;
+  #[local] nondetEC_PICK :: hasEff Ψ PICK;
 }.
 
 Global Instance nondetEC_mono_effect {Σ} (Ψ1 Ψ2 : iEff Σ) `{!hasEff Ψ1 Ψ2, !nondetEC Ψ2} : nondetEC Ψ1.

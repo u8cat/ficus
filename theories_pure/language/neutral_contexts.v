@@ -1,7 +1,27 @@
 (* neutral_contexts.v *)
+(* This file is originally part of Hazel (language/neutral_contexts.v), and it
+   has been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This file introduces the notion of _neutral contexts_, which can be
-   succinctly described as evaluation context without handler frames.
+   succinctly described as evaluation contexts without handler frames.
    This notion is useful in the statement of the [Bind Rule] of the program
    logic we shall derive for [peff_lang] in the file
    [program_logic/weakest_precondition.v].

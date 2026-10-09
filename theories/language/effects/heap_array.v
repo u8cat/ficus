@@ -1,5 +1,10 @@
 (* Derived laws about arrays. *)
-(* This file is adapted from iris_heap_lang/derived_laws.v with a few minor modifications. *)
+(* This file is adapted from Iris (heap_lang/derived_laws.v).
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import coq_tactics base ltac_tactics classes.
 From iris.bi.lib Require Import fractional.
@@ -238,7 +243,7 @@ Tactic Notation "ewp_allocN" ident(l) "as" constr(H) :=
   let finish _ :=
     first [intros l | fail 1 "ewp_allocN:" l "not fresh"];
     lazymatch goal with
-    | |- False => fail 1 "wp_allocN:" H "not fresh"
+    | |- False => fail 1 "ewp_allocN:" H "not fresh"
     | _ => simpl; iDestructHyp Htmp as H
     end in
   ewp_pures;
@@ -247,11 +252,11 @@ Tactic Notation "ewp_allocN" ident(l) "as" constr(H) :=
     first
       [reshape_expr_greatest e ltac:(fun K e' =>
         eapply (tac_ewp_allocN _ _ Ψ W1 W2 Htmp K))
-      |fail 1 "ewp_allocN: cannot find 'Alloc' in" e];
+      |fail 1 "ewp_allocN: cannot find 'AllocN' in" e];
       [tc_solve
       |try lia
       |finish (); try iModIntro; try ewp_value]
-  | _ => fail "ewp_allocN: not a 'ewp'"
+  | _ => fail "ewp_allocN: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_allocN" ident(l) "as" constr(H1) constr(H2) :=
@@ -260,7 +265,7 @@ Tactic Notation "ewp_allocN" ident(l) "as" constr(H1) constr(H2) :=
   let finish _ :=
     first [intros l | fail 1 "ewp_allocN:" l "not fresh"];
     lazymatch goal with
-    | |- False => fail 1 "wp_allocN:" H "not fresh"
+    | |- False => fail 1 "ewp_allocN:" H "not fresh"
     | _ => simpl; iDestructHyp Htmp as H
     end in
   ewp_pures;
@@ -269,9 +274,9 @@ Tactic Notation "ewp_allocN" ident(l) "as" constr(H1) constr(H2) :=
     first
       [reshape_expr_greatest e ltac:(fun K e' =>
         eapply (tac_ewp_allocN_meta _ _ Ψ W1 W2 Htmp K))
-      |fail 1 "ewp_allocN: cannot find 'Alloc' in" e];
+      |fail 1 "ewp_allocN: cannot find 'AllocN' in" e];
       [tc_solve
       |try lia
       |finish (); try iModIntro; try ewp_value]
-  | _ => fail "ewp_allocN: not a 'ewp'"
+  | _ => fail "ewp_allocN: not an 'ewp'"
   end.

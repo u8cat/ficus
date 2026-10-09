@@ -1,4 +1,12 @@
 (** Compatibility lemmas for the logical relation *)
+(* This file is originally part of ReLoC (typing/fundamental.v), and it has
+   been modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From Autosubst Require Import Autosubst.
 From iris.base_logic.lib Require Import invariants.
 (* From ficus.program_logic Require Import tagged_protocols. *)

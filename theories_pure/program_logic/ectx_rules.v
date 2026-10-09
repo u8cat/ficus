@@ -1,4 +1,23 @@
 (* ectx_rules.v *)
+(* This file is adapted from Hazel (program_logic/basic_reasoning_rules.v).
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 From iris.proofmode Require Import proofmode.
 From iris.program_logic Require Import weakestpre.
@@ -186,7 +205,6 @@ Section reasoning_rules.
       iApply ("IH" with "H").
   Qed.
 
-  (* Monotonic principle is only sound if multi-shot effects are disallowed or the mask is empty. *)
   Lemma ewp_ectx_smono_mc K W1 W1' W2 W2' Ψ Ψ' Φ Φ' e :
     W1 ⊑ W1' → W2 ⊑ W2' →
       EWP[K] e @ W1, W2 <| Ψ |> {{ Φ }} -∗
@@ -295,7 +313,7 @@ Section reasoning_rules.
   Proof. by iIntros "He HR"; iApply (ewp_ectx_mono with "He"); iFrame; auto. Qed.
 
   Lemma ewp_ectx_frame_l K W1 W2 R Ψ Φ e :
-    R -∗ EWP[K] e @ W1, W2 <| Ψ |> {{ v, Φ v }} -∗ EWP[K] e @ W1, W2 <| Ψ |> {{ v, Φ v ∗ R }}.
+    R -∗ EWP[K] e @ W1, W2 <| Ψ |> {{ v, Φ v }} -∗ EWP[K] e @ W1, W2 <| Ψ |> {{ v, R ∗ Φ v }}.
   Proof. by iIntros "HR He"; iApply (ewp_ectx_mono with "He"); iFrame; auto. Qed.
 
   Lemma ewp_ectx_world_frame_r K W1 W2 Wf Ψ Φ e :

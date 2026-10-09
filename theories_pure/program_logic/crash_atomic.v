@@ -1,4 +1,11 @@
-(* Crash-aware logic atomic *)
+(* Crash-aware logically atomic *)
+(* This file is adapted from Iris (bi/lib/atomic.v).
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Import coPset namespaces.
 From iris.bi Require Export bi updates.
 From iris.bi.lib Require Import fixpoint_mono.
@@ -21,8 +28,8 @@ Section definition.
     (Rc : iProp Σ) (* crash-condition *)
   .
 
-  (** atomic_update as a fixed-point of the equation
-   AU = atomic_acc α AU β Q
+  (** crash_atomic_update as a fixed-point of the equation
+   CAU = atomic_acc α CAU β (Φ ∧ Rc) ∧ Rc
   *)
   Context Wo Wi α β Φ Rc.
 
@@ -112,7 +119,7 @@ Notation "'CAU' '<{' α '}>' @ Wo , Wi '<{' β , 'COMM' Φ , Rc '}>'" :=
   (at level 20, Wo, Wi, α, β, Φ, Rc at level 200,
    format "'[hv   ' 'CAU'  '<{'  '[' α  ']' '}>'  '/' @  '[' Wo ,  '/' Wi ']'  '/' '<{'  '[' β ,  '/' COMM  Φ ,  Rc  ']' '}>' ']'") : bi_scope.
 
-(** Lemmas about AU *)
+(** Lemmas about CAU *)
 Section lemmas.
   Context `{!wupdGS Σ} {TA TB : tele}.
   Implicit Types (α : TA → iProp Σ) (β Φ : TA → TB → iProp Σ) (P Rc : iProp Σ).
@@ -183,8 +190,8 @@ Section lemmas.
     iApply "Hcont". done.
   Qed.
 
-  (** The introduction lemma for atomic_update. This should usually not be used
-  directly; use the [iAuIntro] tactic instead. *)
+  (** The introduction lemma for crash_atomic_update. This should usually not be used
+  directly; use the [iCAuIntro] tactic instead. *)
   Local Lemma caupd_intro P Q α β Wo Wi Φ Rc :
     Absorbing P → Persistent P →
     (P ∧ Q ⊢ atomic_acc Wo Wi α Q β (λ x y, Φ x y ∧ Rc) ∧ Rc) →

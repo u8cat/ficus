@@ -1,4 +1,24 @@
 (* iris_language.v *)
+(* This file is originally part of Hazel (language/iris_language.v), and it
+   has been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This file proves that [peff_lang] is a language in the Iris sense: it
    satisfies the record type [LanguageMixin] defined in the Iris project.
@@ -6,8 +26,8 @@
    Consequently, a default notion of [wp] is automatically available in Iris
    as a (sound) tool to reason about [peff_lang] programs. This notion is not
    well-suited to [peff_lang] programs, however because it lacks a way of
-   describing the peffects that a program may throw. It is nevertheless useful
-   in the proof that out custom notion of [wp] is sound, which claim is
+   describing the effects that a program may throw. It is nevertheless useful
+   in the proof that our custom notion of [wp] is sound, which claim is
    formalized and proved in file [program_logic/adequacy.v].
 *)
 
@@ -106,14 +126,14 @@ Qed.
 
 (* ========================================================================== *)
 (** * Pure Steps. *)
-(* TODO: update comments (now every step is pure_prim_step, so I made pure_prim_step private.) *)
 
 (* -------------------------------------------------------------------------- *)
 (** Definition of [pure_prim_step]. *)
 
 (* [pure_prim_step] is the pure-step reduction relation:
    the relation [pure_prim_step e1 e2] holds if [e1] reduces to [e2]
-   deterministically and without updating the state. *)
+   deterministically. Since every [prim_step] of PureFicusLang is a
+   [pure_prim_step], this relation is kept in module [PurePrimStep]. *)
 Module PurePrimStep.
 Record pure_prim_step (e1 e2 : expr) := {
   pure_prim_step_safe :
@@ -654,7 +674,7 @@ Proof.
     + by apply prim_step_Eff.
 Qed.
 
-(* Inversion principle for reduction of a one-shot continuation. *)
+(* Inversion principle for reduction of a continuation. *)
 Lemma prim_step_inv_Cont k (w : val) e' :
   prim_step (App (Val $ (ContV k)) (Val w)) e' →
     e' = fill k (Val w).
@@ -665,7 +685,7 @@ Proof.
 Qed.
 
 (* Inversion principle for the reification of evaluation
-   context [k] as a one-shot continuation. *)
+   context [k] as a continuation. *)
 Lemma prim_step_inv_TryWithEff (v : val) k h r e' :
   prim_step (TryWith (Eff v k) h r) e' →
     e' = (App (App h (Val v)) (Val $ ContV k)).

@@ -1,4 +1,25 @@
 (* basic_reasoning_rules.v *)
+(* This file is originally part of Hazel
+   (program_logic/basic_reasoning_rules.v), and it has been modified for
+   Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This theory introduces the basic principles that allow reasoning in terms
    of [EWP]. The most important principles in this theory are the bind rule,
@@ -216,7 +237,6 @@ Section reasoning_rules.
       iApply ("IH" with "H").
   Qed.
 
-  (* Monotonic principle is only sound if multi-shot effects are disallowed or the mask is empty. *)
   Lemma ewp_smono_mc W1 W1' W2 W2' e Ψ Ψ' Φ Φ' :
     W1 ⊑ W1' → W2 ⊑ W2' →
       EWP e @ W1, W2 <| Ψ |> {{ Φ }} -∗
@@ -363,7 +383,7 @@ Section reasoning_rules.
   Proof. by iIntros "He HR"; iApply (ewp_vs with "He"); iFrame; auto. Qed.
 
   Lemma ewp_frame_l W1 W2 e Ψ Φ R :
-    R -∗ EWP e @ W1, W2 <| Ψ |> {{ v, Φ v }} -∗ EWP e @ W1, W2 <| Ψ |> {{ v, Φ v ∗ R }}.
+    R -∗ EWP e @ W1, W2 <| Ψ |> {{ v, Φ v }} -∗ EWP e @ W1, W2 <| Ψ |> {{ v, R ∗ Φ v }}.
   Proof. by iIntros "HR He"; iApply (ewp_vs with "He"); iFrame; auto. Qed.
 
   Lemma ewp_frame_step_l {W1} W2 W3 W4 e Ψ Φ R :
@@ -725,7 +745,7 @@ Section reasoning_rules.
   Qed.
 
   (* ------------------------------------------------------------------------ *)
-  (** Compatability Lemmas. *)
+  (** Compatibility Lemmas. *)
 
   Lemma ewp_mono W1 W2 e Ψ Φ Φ' :
     (∀ v, Φ v ⊢ Φ' v) →
@@ -757,6 +777,34 @@ Section reasoning_rules.
   Proof.
     iIntros "HR HWP". iApply (ewp_wand with "HWP").
     iIntros (v) "HΦ". by iApply "HΦ".
+  Qed.
+
+  Lemma ewp_step W1 W2 e Ψ Φ :
+    (∃ e', prim_step e [] e') →
+    (∀ κ e', prim_step e κ e' → κ = []) →
+    ▷(∀ e', ⌜prim_step e [] e'⌝ -∗ EWP e' @ W1, W2  <| Ψ |> {{ Φ }}) -∗
+        EWP e @ W1, W2  <| Ψ |> {{ Φ }}.
+  Proof.
+    intros [e'0 Hstep] Hno_obs.
+    - rewrite !(ewp_unfold W1 W2 e) /ewp_pre.
+      rewrite (val_prim_stuck _ _ _ Hstep).
+      rewrite (eff_prim_stuck _ _ _ Hstep).
+      iIntros "Hewp" (σ₁ ns κ κs nt) "Hs".
+      iMod (wupd_world_subseteq ⊥) as "Hclose"; [by world_solver|].
+      iModIntro.
+      iSplit. { iPureIntro. by exists [],e'0,(),[]. }
+      iIntros (e₂ σ₂ Hstep') "_".
+      simpl. iIntros "!> !>".
+      iMod (state_interp_mono with "Hs") as "Hs". iModIntro.
+      induction num_laters_per_step as [|k IH]; simpl.
+      + destruct σ₁,σ₂.
+        simpl in Hstep'.
+        pose proof (Hno_obs _ _ Hstep') as ->.
+        iFrame. iApply wupd_ewp.
+        iMod "Hclose".
+        iApply "Hewp". by iFrame.
+      + iIntros "!>!>!>".
+        apply IH.
   Qed.
 
 End reasoning_rules.

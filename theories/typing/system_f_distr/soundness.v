@@ -1,4 +1,12 @@
 (** Logical relation is sound w.r.t. the contextual refinement. *)
+(* This file is originally part of ReLoC (typing/soundness.v), and it has been
+   modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.program_logic Require Import weakestpre adequacy.
 From ficus.program_logic Require Import adequacy (*tagged_protocols*).
@@ -61,7 +69,7 @@ Proof.
   set (Ψ' := prot' HnetES' γ').
   sp_pures.
 
-  (** * Distri and Spec Ctx *)
+  (** * Distr and Spec Ctx *)
   iMod (spec_prot_distr_run with "Hs") as (γd) "[Hctx Hs]".
   rewrite right_id.
 
@@ -123,7 +131,7 @@ Proof.
   destruct H1, H2. simpl in Heq. by simplify_eq.
 Qed. *)
 
-Theorem F_mu_ref_conc_typesfety e e' τ :
+Theorem F_mu_distr_typesafety e e' τ :
   ∅ ⊢ₜ e : τ →
   rtc erased_step ([close_off e], ()) ([e'], ()) →
   is_Some (to_val e') ∨ reducible e' ().

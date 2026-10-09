@@ -1,10 +1,18 @@
+(* This file is originally part of Iris (heap_lang/lib/lock.v), and it has
+   been modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules.
 From ficus.language.effects Require Export heap atom.
 From ficus.language.worlds Require Export invariants.
 
 (** A general interface for a lock.
-This file is an adapotation of the homonym file from the Iris project. *)
+This file is an adaptation of the homonym file from the Iris project. *)
 
 Class lock := Lock {
   (** * Operations *)

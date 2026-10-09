@@ -1,14 +1,28 @@
 (* tactics.v *)
+(* This file is originally part of Hazel (program_logic/tactics.v), and it has
+   been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* In this file, we define simple tactics for manipulating a weakest
    precondition. In particular, we wish to automate two kinds of reasoning:
    the application of the bind rule and the application of the step rule.
-
-   Because in this project we study more than one notion of weakest
-   precondition, we try to achieve modularity with respect to the underlying
-   definition of this notion. Therefore, we parameterize the core tactics with
-   the lemma that proves either the bind rule or the step rule for the
-   corresponding notion of weakest precondition.
 *)
 
 From iris.proofmode Require Import base string_ident classes environments.
@@ -40,19 +54,19 @@ Tactic Notation "ewp_expr_eval" tactic3(t) :=
   | |- envs_entails _ (ewp_ectx_def ?K ?W1 ?W2 ?e ?Ψ1 ?ϕ) =>
     notypeclasses refine (tac_ewp_ectx_expr_eval _ _ _ _ _ _ e _ _ _);
       [let x := fresh in intros x; t; unfold x; notypeclasses refine eq_refl|]
-  | _ => fail "ewp_expr_eval: not a 'ewp'"
+  | _ => fail "ewp_expr_eval: not an 'ewp'"
   end.
 Ltac ewp_expr_simpl := ewp_expr_eval simpl.
 
 (* -------------------------------------------------------------------------- *)
 
-(* Tactics [reshape_expr_*] reshapes [e] to [fill e' K] such that [tac K e'] succeeds.
-   When there exist multiple possible reshaping, [reshape_expr_least] chooses the least
+(* Tactics [reshape_expr_*] reshape [e] to [fill K e'] such that [tac K e'] succeeds.
+   When there exist multiple possible reshapings, [reshape_expr_least] chooses the least
    [e'] and [reshape_expr_greatest] chooses the greatest [e']. *)
 Ltac reshape_expr_least e tac :=
   (* Context constructed by [add_item] has *smaller* context item in the front,
      while the context used by [fill] has *larger* context item in the front.
-     For compatability with [fill], the tactic reverses the context before calling [tac].*)
+     For compatibility with [fill], the tactic reverses the context before calling [tac].*)
   let reverse_ctx k :=
     let rec go acc k :=
       match k with
@@ -120,7 +134,7 @@ Ltac reshape_expr_greatest e tac :=
 
 (** [EWP]-Specific Tactics. *)
 
-(* This class is switch on whether [ewp_pure_core] unfolds function definitions. *)
+(* This class is a switch on whether [ewp_pure_core] unfolds function definitions. *)
 Class UnfoldFunctionDefinition := { }.
 Local Definition UnfoldFunctionDefinition_instance : UnfoldFunctionDefinition. done. Defined.
 
@@ -266,7 +280,7 @@ Tactic Notation "ewp_bind" open_constr(efoc) :=
       | _ => unify e' efoc; ewp_ectx_bind_core K W1
       end)
           | fail 1 "ewp_bind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_bind: not a 'ewp'"
+  | _ => fail "ewp_bind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_bind" open_constr(efoc) "with" uconstr(W3) :=
@@ -286,7 +300,7 @@ Tactic Notation "ewp_bind" open_constr(efoc) "with" uconstr(W3) :=
       | _ => unify e' efoc; ewp_ectx_bind_core K W3
       end)
           | fail 1 "ewp_bind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_bind: not a 'ewp'"
+  | _ => fail "ewp_bind: not an 'ewp'"
   end.
 
 (* The complementary version of [ewp_bind] that finds the greatest expression matching [efoc]. *)
@@ -307,7 +321,7 @@ Tactic Notation "ewp_cobind" open_constr(efoc) :=
       | _ => unify e' efoc; ewp_ectx_bind_core K W1
       end)
           | fail 1 "ewp_cobind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_cobind: not a 'ewp'"
+  | _ => fail "ewp_cobind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_cobind" open_constr(efoc) "with" uconstr(W3) :=
@@ -327,7 +341,7 @@ Tactic Notation "ewp_cobind" open_constr(efoc) "with" uconstr(W3) :=
       | _ => unify e' efoc; ewp_ectx_bind_core K W3
       end)
           | fail 1 "ewp_cobind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_cobind: not a 'ewp'"
+  | _ => fail "ewp_cobind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_pure_bind" open_constr(efoc) :=
@@ -347,7 +361,7 @@ Tactic Notation "ewp_pure_bind" open_constr(efoc) :=
       | _ => unify e' efoc; ewp_ectx_pure_bind_core K W1
       end)
           | fail 1 "ewp_pure_bind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_pure_bind: not a 'ewp'"
+  | _ => fail "ewp_pure_bind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_pure_bind" open_constr(efoc) "with" uconstr(W3) :=
@@ -367,7 +381,7 @@ Tactic Notation "ewp_pure_bind" open_constr(efoc) "with" uconstr(W3) :=
       | _ => unify e' efoc; ewp_ectx_pure_bind_core K W3
       end)
           | fail 1 "ewp_pure_bind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_pure_bind: not a 'ewp'"
+  | _ => fail "ewp_pure_bind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_value" :=
@@ -407,7 +421,7 @@ Tactic Notation "ewp_pure" open_constr(efoc) :=
         try ewp_expr_simpl
       )
           | fail 1 "ewp_pure: cannot find" efoc "in" e ]
-  | _ => fail "ewp_pure: not a 'ewp'"
+  | _ => fail "ewp_pure: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_pure" := ewp_pure _.
@@ -437,7 +451,7 @@ Tactic Notation "ewp_pure" open_constr(efoc) "credit:" constr(Hcred) :=
         try ewp_expr_simpl
       )
           | fail 1 "ewp_pure: cannot find" efoc "in" e ]
-  | _ => fail "ewp_pure: not a 'ewp'"
+  | _ => fail "ewp_pure: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_pure" "credit:" constr(Hcred) := ewp_pure _ credit: Hcred.
@@ -475,7 +489,7 @@ Tactic Notation "ewp_apply" open_constr(lem) :=
         (*; ewp_expr_simpl *)
       )
           | let P := type of lem in fail 1 "ewp_apply: cannot apply" lem "in" P ]
-  | _ => fail "ewp_apply: not a 'ewp'"
+  | _ => fail "ewp_apply: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_apply" open_constr(lem) "as" constr(pat) :=
@@ -543,7 +557,7 @@ Tactic Notation "ewp_apply" open_constr(lem) "with" uconstr(W3) :=
         (*; ewp_expr_simpl *)
       )
           | let P := type of lem in fail 1 "ewp_apply: cannot apply" lem "in" P ]
-  | _ => fail "ewp_apply: not a 'ewp'"
+  | _ => fail "ewp_apply: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_apply" open_constr(lem) "with" uconstr(W3) "as" constr(pat) :=

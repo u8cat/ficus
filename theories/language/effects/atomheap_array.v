@@ -1,5 +1,10 @@
 (* Derived laws about arrays. *)
-(* This file is adapted from iris_heap_lang/derived_laws.v with a few minor modifications. *)
+(* This file is adapted from Iris (heap_lang/derived_laws.v).
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules.

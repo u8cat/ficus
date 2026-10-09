@@ -1,4 +1,9 @@
-(* list_map.v: associate list *)
+(* list_map.v: association list *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules.

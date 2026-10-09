@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.bi Require Import fixpoint_mono.
 From iris.algebra Require Import excl_auth.
@@ -35,7 +41,7 @@ Section protocol.
     ∃ (from to msg : Z) M, ⌜ v = (#EFF_RECV, #to)%V ⌝ ∗
       (⌜(from, to, msg) ∈ M ⌝ ∗ to n↦ˡᵇ M) ∗
       (True -∗ Φ (SOMEV (#from, #to, #msg))).
-  Proof. by rewrite /RECV_none (iEff_tele_eq' [tele _ _ _ _] [tele]) /=. Qed.
+  Proof. by rewrite /RECV_some (iEff_tele_eq' [tele _ _ _ _] [tele]) /=. Qed.
 
   Global Instance tagged_recv_none : tagged_iEff RECV_none {[EFF_RECV]}.
   Proof.

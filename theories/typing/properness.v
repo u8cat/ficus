@@ -1,4 +1,10 @@
 (** Tactics and lemmas for properness and non-expansiveness. *)
+(* This file is originally part of ReLoC (prelude/properness.v), and it is now
+   part of Ficus.
+
+   Copyright: ReLoC developers and contributors
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Export tactics.
 From iris.algebra Require Export ofe gmap.
 From iris.base_logic Require Export base_logic lib.invariants.

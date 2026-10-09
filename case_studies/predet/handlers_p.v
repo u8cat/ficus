@@ -1,7 +1,13 @@
-(* predet/handlers_p.v — Phase C (PureFicus side): reduction stepper + the
-   PureFicus run-handler initialization. Kept in a separate file so it can
-   [Import] the PureFicus language unqualified without clashing with the Ficus
-   imports of [handlers.v]. Depends only on [defs]. *)
+(* predet/handlers_p.v — PureFicus side of [handlers.v]. *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* Reduction stepper + the PureFicus run-handler initialization. Kept in a
+   separate file so it can [Import] the PureFicus language unqualified without
+   clashing with the Ficus imports of [handlers.v]. Depends only on [defs]. *)
 
 From stdpp Require Import binders strings.
 From iris.proofmode Require Import proofmode.

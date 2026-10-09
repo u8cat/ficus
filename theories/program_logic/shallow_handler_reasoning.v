@@ -1,4 +1,25 @@
 (* shallow_handler_reasoning.v *)
+(* This file is originally part of Hazel
+   (program_logic/shallow_handler_reasoning.v), and it has been modified for
+   Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This file introduces reasoning rules for shallow effect handlers. *)
 
@@ -59,7 +80,7 @@ Qed.
 (** Monotonicity. *)
 
 (* The shallow-handler judgment is contravariant
-   on the handlee protocols, Ψ. *)
+   on the handlee protocol, Ψ. *)
 Lemma shallow_handler_mono `{!heapGS Σ}
   Ψ Ψ'' Φ h r Ψ' Φ' :
   shallow_handler Ψ Φ h r Ψ' Φ' -∗
@@ -77,7 +98,7 @@ Proof.
 Qed.
 
 (* The shallow-handler judgment is covariant
-   on the handler protocols, Ψ'. *)
+   on the handler protocol, Ψ'. *)
 Lemma shallow_handler_mono' `{!heapGS Σ}
   Ψ Ψ'' Φ h r Ψ' Φ' :
   shallow_handler Ψ Φ h r Ψ' Φ' -∗

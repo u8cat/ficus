@@ -1,4 +1,11 @@
-(* Adapted from [iris/bi/lib/atomic.v] *)
+(* This file is originally part of Iris (bi/lib/atomic.v,
+   program_logic/atomic.v), and it has been modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Import coPset namespaces.
 From iris.bi Require Export bi updates.
 From iris.bi.lib Require Import fixpoint_mono.
@@ -459,7 +466,7 @@ Tactic Notation "iAaccIntro" "with" constr(sel) :=
   | |- envs_entails _ (@atomic_acc ?Σ ?H ?TA ?TB ?Wo ?Wi ?α ?P ?β ?Φ) =>
     iApply (@aacc_intro Σ H TA TB Wo Wi α P β Φ with sel);
     first try world_solver; last iSplit
-  | _ => fail "iAAccIntro: Goal is not an atomic accessor"
+  | _ => fail "iAaccIntro: Goal is not an atomic accessor"
   end.
 
 (* From here on, prevent TC search from implicitly unfolding these. *)
@@ -469,7 +476,7 @@ Global Typeclasses Opaque atomic_acc atomic_update.
 Definition atomic_ewp `{!mirisGS peff_lang Σ} {TA TB TP : tele}
   (e: expr) (* expression *)
   (Wf : iWorld Σ) (* full world, e.g., InvEn ⊤ *)
-  (* *implementation* world. unlike the fupd version, this is the world that remains
+  (* *implementation* world. Unlike the fupd version, this is the world that remains
     after opening implementation invariants. *)
   (Wi : iWorld Σ)
   (PROT : iEff Σ)
@@ -685,7 +692,7 @@ Section lemmas.
     iIntros "%y Hβ %z Hpost HΦ". iApply ("HΦ" with "Hβ Hpost").
   Qed.
 
-  (* Sequential triples with the empty mask for a physically atomic [e] are atomic. *)
+  (* Sequential triples with the world [⊥] are atomic. *)
   Lemma atomic_seq_ewp_atomic e Wf Wi PROT α β POST f :
     Wi ⊑ Wf →
     (∀ Ψ Φ `(!TCEffLe PROT Ψ), ∀.. x, α x -∗ (∀.. y, β x y -∗ ∀.. z, POST x y z -∗? Φ (f x y z)) -∗ EWP e <| Ψ |> {{ Φ }}) -∗

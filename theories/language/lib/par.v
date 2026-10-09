@@ -1,3 +1,11 @@
+(* This file is originally part of Iris (heap_lang/lib/par.v), and it has been
+   modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules.
 From ficus.language Require Export spawn.
@@ -17,7 +25,7 @@ Section proof.
 Local Set Default Proof Using "Type*".
 Context `{!heapGS Σ, !spawnG Σ, !heapES Σ, !invES Σ}.
 
-(* Notice that this allows us to strip a later *after* the two Ψ have been
+(* Notice that this allows us to strip a later *after* the two Q have been
    brought together.  That is strictly stronger than first stripping a later
    and then merging them, as demonstrated by [tests/joining_existentials.v].
    This is why these are not Texan triples. *)

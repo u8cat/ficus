@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.bi.lib Require Import fractional.
 From iris.algebra Require Import excl_auth gmap_view.
@@ -42,20 +48,20 @@ Global Arguments aneris_net_name {Σ} _.
     ∃ net NET MSG PROTO HIS, state γ net ∗ ⌜is_map net NET⌝ ∗ (* physical network *)
     ⌜ dom NET = dom PROTO ∧ dom PROTO = dom HIS ⌝ ∗
     protocol_map_auth PROTO ∗ (* protocol *)
-    ghost_map_auth (ip_history_name hG) 1 HIS ∗ (* network history *)
+    ghost_map_auth (aneris_history_name hG) 1 HIS ∗ (* network history *)
     protocol_inv MSG PROTO ∗
     ⌜ history_R_inv MSG HIS ∧ history_T_inv MSG HIS ⌝ ∗
-    [∗ map] to↦buf ∈ NET, ∃ size, is_bag buf (buffer_inv to MSG) size.
+    [∗ map] to↦buf ∈ NET, ∃ BUF, ⌜is_bag buf BUF⌝ ∗ [∗ mset] v ∈ BUF, buffer_inv to MSG v.
 
   We put the PROTO part of network_inv to a world satisfaction so that the client
   can update the protocol without raising an effect. To connect the PROTO part with
-  the rest of network_inv, we introduce two auth_excl resources on NET and MSG, and
-  put their authoritative and fragment elements in effect handler and the world
+  the rest of network_inv, we introduce two excl_auth resources on NET and MSG, and
+  put their authoritative and fragment elements in the effect handler and the world
   satisfaction, respectively. *)
 Section wsat.
   Context `{hG : !anerisES Σ}.
 
-  (* every message that was transmitted but not received satisifies φ *)
+  (* every message that was transmitted but not received satisfies φ *)
   Definition protocol_inv (MSG : gmap package bool) (PROTO : gmap Z (package -d> iProp Σ)) : iProp Σ :=
     [∗ map] pack↦is_received ∈ MSG, ∃ φ, ⌜PROTO !! pack.1.2 = Some φ⌝ ∗
       if (is_received : bool) then emp else ▷ φ pack.

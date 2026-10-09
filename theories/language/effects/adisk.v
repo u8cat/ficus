@@ -1,4 +1,9 @@
 (* asynchronous disk *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From ficus.lib Require Import sequence_map.
 From iris.proofmode Require Import proofmode.
@@ -28,7 +33,7 @@ Class adiskES (Σ: gFunctors) := {
 Global Arguments adisk_name {Σ} _ : assert.
 
 (* ========================================================================== *)
-(** * Asserstions. *)
+(** * Assertions. *)
 
 Section definition.
   Context `{!prophES Σ, !diskES Σ, hG : !adiskES Σ}.
@@ -48,9 +53,9 @@ Section definition.
   (* Asynchronous points-to [l ad↦{dq}[vc] v].
     - [vc] is the value visible to the system after recovering from a crash
     - [v] is the value visible to the system before a crash
-  The assertions consists of two cases:
+  The assertion consists of two cases:
   Case 1: The buffer of [l] is non-empty, then it contains a value [v] for that location
-          and a prophecy varible [p]. [p] prophesizes whether value [v] will be written-back
+          and a prophecy variable [p]. [p] prophesizes whether value [v] will be written-back
           to the disk before the next crash.
   Case 2: The buffer of [l] is empty.
   *)
@@ -631,16 +636,16 @@ Proof.
   by iExists _, _.
 Qed.
 
-Global Instance adsik_load_atomic v : EffectAtomic (ADiskLoad (Val v)) (#EFF_ADISK_LOAD, v) 3.
+Global Instance adisk_load_atomic v : EffectAtomic (ADiskLoad (Val v)) (#EFF_ADISK_LOAD, v) 3.
 Proof. solve_effect_atomic. Qed.
-Global Instance adsik_store_atomic v1 v2 : EffectAtomic (ADiskStore (Val v1) (Val v2)) (#EFF_ADISK_STORE, (v1,v2)) 6.
+Global Instance adisk_store_atomic v1 v2 : EffectAtomic (ADiskStore (Val v1) (Val v2)) (#EFF_ADISK_STORE, (v1,v2)) 6.
 Proof. solve_effect_atomic. Qed.
-Global Instance adsik_barrier_atomic : EffectAtomic ADiskBarrier (#EFF_ADISK_BARRIER, #()) 3.
+Global Instance adisk_barrier_atomic : EffectAtomic ADiskBarrier (#EFF_ADISK_BARRIER, #()) 3.
 Proof. solve_effect_atomic. Qed.
 
-Global Instance adsik_load_atomic_prot v : EffectAtomicProt (ADiskLoad (Val v)) ADISK_LOAD := {}.
-Global Instance adsik_store_atomic_prot v1 v2 : EffectAtomicProt (ADiskStore (Val v1) (Val v2)) ADISK_STORE := {}.
-Global Instance adsik_barrier_atomic_prot : EffectAtomicProt ADiskBarrier ADISK_BARRIER := {}.
+Global Instance adisk_load_atomic_prot v : EffectAtomicProt (ADiskLoad (Val v)) ADISK_LOAD := {}.
+Global Instance adisk_store_atomic_prot v1 v2 : EffectAtomicProt (ADiskStore (Val v1) (Val v2)) ADISK_STORE := {}.
+Global Instance adisk_barrier_atomic_prot : EffectAtomicProt ADiskBarrier ADISK_BARRIER := {}.
 End protocol.
 
 (* ========================================================================== *)

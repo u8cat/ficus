@@ -1,3 +1,11 @@
+(* This file is part of Ficus. The proofmode section of this file is adapted
+   from Iris (heap_lang/proofmode.v).
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import coq_tactics base ltac_tactics classes.
 From ficus.program_logic Require Import reasoning_rules transformer.
 From ficus.language.effects Require Export heap.
@@ -307,7 +315,7 @@ Tactic Notation "ewp_cmpxchg" "as" simple_intropattern(H1) "|" simple_intropatte
       |solve_pointsto ()
       |simpl; intros H1; try iModIntro; try ewp_value
       |simpl; intros H2; try iModIntro; try ewp_value]
-  | _ => fail "ewp_cmpxchg: not a 'ewp'"
+  | _ => fail "ewp_cmpxchg: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_cmpxchg_fail" :=
@@ -325,7 +333,7 @@ Tactic Notation "ewp_cmpxchg_fail" :=
       |solve_pointsto ()
       |try (simpl; congruence) (* value inequality *)
       |simpl; try iModIntro; try ewp_value]
-  | _ => fail "ewp_cmpxchg_fail: not a 'ewp'"
+  | _ => fail "ewp_cmpxchg_fail: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_cmpxchg_suc" :=
@@ -343,7 +351,7 @@ Tactic Notation "ewp_cmpxchg_suc" :=
       |solve_pointsto ()
       |try (simpl; congruence) (* value equality *)
       |simpl; try iModIntro; try ewp_value]
-  | _ => fail "ewp_cmpxchg_suc: not a 'ewp'"
+  | _ => fail "ewp_cmpxchg_suc: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_xchg" :=
@@ -360,7 +368,7 @@ Tactic Notation "ewp_xchg" :=
       [tc_solve
       |solve_pointsto ()
       |simpl; try iModIntro; try ewp_value]
-  | _ => fail "ewp_xchg: not a 'ewp'"
+  | _ => fail "ewp_xchg: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_faa" :=
@@ -377,7 +385,7 @@ Tactic Notation "ewp_faa" :=
       [tc_solve
       |solve_pointsto ()
       |simpl; try iModIntro; try ewp_value]
-  | _ => fail "ewp_faa: not a 'ewp'"
+  | _ => fail "ewp_faa: not an 'ewp'"
   end.
 
 Goal ∀ `{!heapGS Σ, !heapES Σ} W,

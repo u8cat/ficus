@@ -1,4 +1,10 @@
-(* conc.v *)
+(* conc_run.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import gset coPset.
 From pureficus.program_logic Require Import reasoning_rules.
@@ -92,8 +98,8 @@ Section verification.
       + (* Case 1: the main thread ends for the first time *)
         clear Hhas_main.
         ewp_pures.
-        (* we need destruct "Hres" into [Φ res] and the full-mask; we can't directly
-          struct a wupd, so we instead first store the full-mask to the goal, and
+        (* we need to destruct "Hres" into [Φ res] and the world [W]; we can't directly
+          destruct a wupd, so we instead first store the world [W] to the goal, and
           then extract it from the goal. *)
         iMod "Hres".
 

@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From Stdlib Require Import Classical.
 
 From iris.proofmode Require Import proofmode.
@@ -44,7 +50,7 @@ Proof.
 Qed.
 
 (*************** Begin LLM-generated code. ****************)
-(* Claude Opus 4.8 (1M context, xhigh effort, v2.1.177) *)
+(*     Claude Opus 4.8 (1M context, xhigh, v2.1.177)      *)
 
 (* For any deterministic relation, of two [rtc]-reducts of a common source one
    reduces to the other. *)

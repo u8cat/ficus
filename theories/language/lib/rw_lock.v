@@ -1,4 +1,10 @@
-(* This file is adapted from iris_heap_lang/lib/rw_lock.v with a few minor modifications. *)
+(* This file is originally part of Iris (heap_lang/lib/rw_lock.v), and it has
+   been modified for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import proofmode.
 From iris.bi.lib Require Export fractional.
@@ -9,7 +15,7 @@ From ficus.language.worlds Require Export invariants.
 (** A general interface for a reader-writer lock.
 
 All parameters are implicit, since it is expected that there is only one
-[heapGS_gen] in scope that could possibly apply.
+[heapGS] in scope that could possibly apply.
 
 Only one instance of this class should ever be in scope. To write a library that
 is generic over the lock, just add a [`{!rwlock}] implicit parameter around the

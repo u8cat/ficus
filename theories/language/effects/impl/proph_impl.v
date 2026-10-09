@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.base_logic Require Import ghost_map.
 From ficus.program_logic Require Import reasoning_rules.
@@ -6,7 +12,7 @@ From ficus.language.effects.impl Require Import list_map.
 
 Local Existing Instance proph_inG.
 
-Definition new_prophy_impl: val := λ: <>,
+Definition new_proph_impl: val := λ: <>,
   let: "p" := Read #() in
   Write (("p"+#1));;
   "p".
@@ -47,9 +53,9 @@ Section verification.
     iFrame. iPureIntro. split;[|split]; done.
   Qed.
 
-  Lemma new_prophy_impl_spec `{!prophES Σ} W Ψ Φ `{!TCEffLe (STATE γ) Ψ} :
+  Lemma new_proph_impl_spec `{!prophES Σ} W Ψ Φ `{!TCEffLe (STATE γ) Ψ} :
     prophmap_inv -∗ (∀ p vs, prophmap_inv -∗ proph p vs -∗ Φ #p) -∗
-      EWP new_prophy_impl #() @ W <| Ψ |> {{ Φ }}.
+      EWP new_proph_impl #() @ W <| Ψ |> {{ Φ }}.
   Proof.
     protocol_parameter Ψ.
     iIntros "(%M & %OBS & %next & Hpp & Hghost & Hpm & %Hfilter & %Hlookup) HΦ".

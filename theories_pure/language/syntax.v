@@ -1,18 +1,31 @@
 (* syntax.v *)
+(* This file is originally part of Hazel (language/syntax.v), and it has been
+   modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* This file introduces the syntax of [peff_lang], a simple pure functional
    programming language with support for effect handlers and (consequently)
    first-class continuations.
 
-   First-class continuations come in two flavors: either multi-shot or
-   one-shot. One-shot continuations can be invoked at most once, whereas
-   multi-shot continuations can be invoked multiple times.
-
-   The nature of the continuation (one-shot or multi-shot) is specified
-   at the moment an effect is performed. Therefore, the effect construct
-   includes one bit of information [m], a _mode_, to indicate whether the
-   evaluation context up to its innermost handler must be captured as
-   a multi-shot continuation or as a one-shot continuation.
+   First-class continuations are multi-shot: they can be invoked multiple
+   times.
 
    The semantics of [peff_lang] is defined in the file [semantics.v],
    but we anticipate that handlers follow a _shallow-handler semantics_:
@@ -22,7 +35,7 @@
 *)
 
 From stdpp Require Export binders strings. (* Representation of binders. *)
-From stdpp Require Export gmap. (* Representation of the heap. *)
+From stdpp Require Export gmap.
 
 From iris.algebra Require Export stepindex_finite ofe. (* Sets >--> Discrete OFEs. *)
 
@@ -902,7 +915,7 @@ Qed. *)
 Instance base_lit_countable : Countable base_lit.
 Proof.
   refine (inj_countable'
-    ((* Encoding: base_lit → (nat + bool) + unit. *) λ l,
+    ((* Encoding: base_lit → (Z + bool) + unit. *) λ l,
        match l with
        | LitInt n  => inl (inl n)
        | LitBool b => inl (inr b)
@@ -916,7 +929,7 @@ Proof.
        end) _);
   by intros [].
 Qed.
-Instance un_op_finite : Countable un_op.
+Instance un_op_countable : Countable un_op.
 Proof.
   refine (inj_countable'
     ((* Encoding. *) λ op,

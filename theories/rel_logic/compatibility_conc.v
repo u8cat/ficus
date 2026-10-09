@@ -1,4 +1,12 @@
-(** Compataibility rules *)
+(** Compatibility rules *)
+(* This file is originally part of ReLoC (logic/compatibility.v), and it has
+   been modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Export tactics protocols basic_reasoning_rules.
 From ficus.rel_logic Require Import spec_gen.

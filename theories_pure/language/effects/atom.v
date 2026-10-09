@@ -1,4 +1,10 @@
 (* atom.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From pureficus.program_logic Require Import reasoning_rules.
 
@@ -148,7 +154,7 @@ Section client_rules.
     EWP e @ W <|Ψ|> {{ Φ }}.
   Proof. rewrite -(left_id ⊥ (<+>)%iworld (W)). apply: lft_ATOM_ewp_left. Qed.
 
-  (* This lemma exists because [ATOM Ψ ⊑ Ψ] is NOT true because there is no
+  (* This lemma exists because [ATOM W Ψ ⊑ Ψ] is NOT true because there is no
      fancy update in [Ψ]. *)
   Lemma ATOM_elim_ectx K W1 W2 Φ W Ψ (e: expr):
     EWP[K] e @ W1, W2 <| ATOM W Ψ |> {{Φ}} -∗ EWP[K] e @ W1, W2 <| Ψ |> {{Φ}}.

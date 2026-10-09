@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import coq_tactics base ltac_tactics classes.
 From ficus.program_logic Require Import reasoning_rules.
 From ficus.language.effects Require Export proph.
@@ -75,8 +81,8 @@ Section client_rules.
 
   (* Ideally, we should reduce [EWP Resolve e p w] to [EWP e] for any
     effect-atomic [e], but this is not possible because [e] can reduce
-    multiple steps and therefore one could strip unbounded many laters when
-    verifying [EWP e], but [EWP Resolve e p w] can only strip 9 laters .*)
+    multiple steps and therefore one could strip unboundedly many laters when
+    verifying [EWP e], but [EWP Resolve e p w] can only strip 9 laters. *)
   Lemma ewp_resolve p vs eff `(!EffectAtomic e eff n, !TCNatLe n 9) w W1 W2 Ψ Φ `{!TCEffLe (RESOLVE Ψ') Ψ} :
     proph p vs -∗
     EWP e @ W1, W2 <| Ψ' |> {{ r, ∀ vs', ⌜vs=(r,w)::vs'⌝ -∗ proph p vs' -∗ Φ r  }} -∗

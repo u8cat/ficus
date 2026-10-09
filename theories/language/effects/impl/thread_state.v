@@ -1,3 +1,9 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import base.
 From ficus.program_logic Require Import reasoning_rules.
 
@@ -8,7 +14,7 @@ Proof. solve_decision. Qed.
 Definition is_main tstate :=
   match tstate with IsTermMain | IsMain => true | _ => false end.
 
-(* With this encoding, we can use [-tstate] in program to change thread state to its
+(* With this encoding, we can use [-tstate] in programs to change thread state to its
   terminated version. *)
 Definition thread_state_to_lit (tstate : thread_state) : base_lit :=
   match tstate with

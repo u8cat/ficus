@@ -1,10 +1,16 @@
-(* durable_pair.v
+(* durable_pair.v *)
+(* This file is part of Ficus.
 
-A durable pair consists of two consistent disk blocks that can be updated atomically.
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* A durable pair consists of two consistent disk blocks that can be updated atomically.
 It is implemented using the dual buffer trick: there are two copies of blocks--an
-activated copy and a backup copy, and an indicator block pointing-to the activated
-copy. When performing update, the modification is written into the backup copy, and
-after that, the indicator block will be updated to point to the modified copy. *)
+activated copy and a backup copy, and an indicator block pointing to the activated
+copy. When performing an update, the modification is written into the backup copy,
+and after that, the indicator block will be updated to point to the modified copy.
+*)
 
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import excl_auth.
@@ -21,7 +27,7 @@ Section impl.
   (* The function should be executed during system setup *)
   Definition setup_durable_pair : val := λ: <>, DiskStore #ld #true.
 
-  (* use during recovering *)
+  (* used during recovery *)
   Definition load_durable_pair : val := λ: <>,
     let: "l" := ref #() in
     "l" <- newlock #();;

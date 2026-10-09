@@ -1,7 +1,14 @@
 (* wupd.v *)
+(* This file is adapted from Iris (bi/updates.v,
+   proofmode/class_instances_updates.v, base_logic/lib/fancy_updates.v).
 
-(* A meta funcy update is a generalized funcy update parameterized by
-   a world satisfaction. *)
+   Copyright: Iris developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* A world update is a generalized fancy update with masks replaced by
+   arbitrary propositions known as world satisfactions. *)
 
 From stdpp Require Export coPset namespaces.
 From iris.proofmode Require Import ltac_tactics.
@@ -288,7 +295,7 @@ Qed.
 End world_diff. *)
 
 (* ========================================================================== *)
-(** * Meta Fancy Update. *)
+(** * World Update. *)
 
 (* -------------------------------------------------------------------------- *)
 (** Typeclass. *)
@@ -398,7 +405,7 @@ Notation "P =⟨ W ⟩▷=∗^ n Q" := (P =⟨W⟩[W]▷=∗^n Q)%I : bi_scope.
 Notation "P =⟨ W ⟩▷=∗^ n Q" := (P =⟨W⟩[W]▷=∗^n Q) : stdpp_scope.
 
 (* -------------------------------------------------------------------------- *)
-(** Basic Laws on Meta Fancy Update. *)
+(** Basic Laws on World Update. *)
 Section wupd_laws.
   Context `{!wupdGS Σ}.
   Implicit Types P Q R : iProp Σ.
@@ -507,7 +514,7 @@ Section wupd_laws.
 End wupd_laws.
 
 (* -------------------------------------------------------------------------- *)
-(** Derived Laws on Meta Fancy Update. *)
+(** Derived Laws on World Update. *)
 Section wupd_derived_laws.
   Context `{!wupdGS Σ}.
   Implicit Types P Q R : iProp Σ.
@@ -828,7 +835,7 @@ Section wupd_derived_laws.
     - apply wupd_intro.
   Qed.
 
-  (** The sidecondition [Ei ⊆ Eo] is needed because for [n = 0],
+  (** The sidecondition [Wi ⊑ Wo] is needed because for [n = 0],
     this lemma introduces updates in the same way as [step_wupdN_intro]
     (in fact, for [n = 0] it is essentially [step_wupdN_intro], modulo laters). *)
   Lemma step_wupdN_le n m Wo Wi P :
@@ -842,7 +849,7 @@ Section wupd_derived_laws.
 End wupd_derived_laws.
 
 (* -------------------------------------------------------------------------- *)
-(** IPM Support for Meta Fancy Update. *)
+(** IPM Support for World Update. *)
 Section proofmode.
   Context `{!wupdGS Σ}.
   Implicit Types P Q R : iProp Σ.
@@ -906,8 +913,8 @@ Section proofmode.
   Proof. by rewrite /FromModal /= -wupd_intro. Qed.
   Global Instance from_modal_wupd_wrong_mask W1 W2 P :
     FromModal
-          (pm_error "Only non-mask-changing update modalities can be introduced directly.
-  Use [iApply wupd_world_intro] to introduce mask-changing update modalities")
+          (pm_error "Only non-world-changing update modalities can be introduced directly.
+  Use [iApply wupd_world_intro] to introduce world-changing update modalities")
       modality_id (|=⟨W1,W2⟩=> P) (|=⟨W1,W2⟩=> P) P | 100.
   Proof. by intros []. Qed.
 
@@ -955,8 +962,8 @@ Section proofmode.
 
   Global Instance elim_modal_wupd_wupd_wrong_mask p W0 W1 W2 W3 P Q :
     ElimModal
-      (pm_error "Goal and eliminated modality must have the same mask.
-  Use [iMod (wupd_world_subseteq W2)] to adjust the mask of your goal to [W2]")
+      (pm_error "Goal and eliminated modality must have the same world.
+  Use [iMod (wupd_world_subseteq W2)] to adjust the world of your goal to [W2]")
       p false
       (|=⟨W1,W2⟩=> P) False (|=⟨W0,W3⟩=> Q) False | 100.
   Proof. intros []. Qed.
@@ -982,7 +989,7 @@ Section proofmode.
 End proofmode.
 
 (* ========================================================================== *)
-(** * Soundness of Meta Fancy Update. *)
+(** * Soundness of World Update. *)
 
 Lemma wupd_soundness `{!wupdGpreS Σ} n (P : iProp Σ) `{!Plain P} :
   (∀ `{Hupd: !wupdGS Σ}, £ n =⟨⊥⟩=∗ P) → ⊢ P.

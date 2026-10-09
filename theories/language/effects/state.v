@@ -1,4 +1,9 @@
 (* state.v: a global mutable state *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import coq_tactics base ltac_tactics classes.
 From iris.algebra Require Import excl_auth.
@@ -74,7 +79,7 @@ Global Instance write_atomic v : EffectAtomic (Write (Val v)) (#EFF_WRITE, v) 3.
 Proof. solve_effect_atomic. Qed.
 
 Global Instance read_atomic_prot v : EffectAtomicProt (Read (Val v)) READ := {}.
-Global Instance write_atomic_port v : EffectAtomicProt (Write (Val v)) WRITE := {}.
+Global Instance write_atomic_prot v : EffectAtomicProt (Write (Val v)) WRITE := {}.
 End protocol.
 
 Section client_rules.
@@ -178,7 +183,7 @@ Tactic Notation "ewp_read" :=
       [tc_solve
       |solve_state ()
       |simpl; try iModIntro; try ewp_value]
-  | _ => fail "ewp_read: not a 'ewp'"
+  | _ => fail "ewp_read: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_write" :=
@@ -195,5 +200,5 @@ Tactic Notation "ewp_write" :=
       [tc_solve
       |solve_state ()
       |simpl; try iModIntro; try ewp_value]
-  | _ => fail "ewp_write: not a 'ewp'"
+  | _ => fail "ewp_write: not an 'ewp'"
   end.

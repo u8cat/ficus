@@ -1,6 +1,13 @@
-(* predet/simulation.v — Phase B: structural commutation of [translate] with the
-   shared-fragment operational semantics, plus [wf] computation/closure and
-   value reflection. Depends only on [defs]. *)
+(* predet/simulation.v — structural commutation of [translate]. *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* Structural commutation of [translate] with the shared-fragment operational
+   semantics, plus [wf] computation/closure and value reflection. Depends only
+   on [defs]. *)
 
 From stdpp Require Import binders strings.
 From iris.proofmode Require Import proofmode.
@@ -343,7 +350,7 @@ Qed.
 
 (* Every well-formed Ficus head step is matched by a PureFicus head step on the
    translation. The primitive [Pick]/[Observe] head rules are excluded because
-   [wf] of such a redex is [False]; [ResolveS] is excluded by the empty
+   [wf] of such a redex is [False]; [ObserveS] is excluded by the empty
    observation. *)
 Lemma translate_head_step e e' :
   wf e → FS.head_step e [] e' → PS.head_step (translate e) (translate e').

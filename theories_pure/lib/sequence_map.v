@@ -1,8 +1,14 @@
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From stdpp Require Import prelude gmap ssreflect.
 
 Local Open Scope Z_scope.
 
-Section bdmap.
+Section seqmap.
   Context {V : Type}.
 
   Definition seqMZ (v : V) (m len : Z) : gmap Z V :=
@@ -119,4 +125,4 @@ Section bdmap.
       + intros _??. lia.
       + intros _. apply map_Forall_empty.
   Qed.
-End bdmap.
+End seqmap.

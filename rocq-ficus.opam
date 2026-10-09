@@ -1,14 +1,22 @@
 name: "rocq-ficus"
 synopsis: "An extensible program logic based on effect handlers"
 opam-version: "2.0"
-maintainer: "Anonymous"
-bug-reports: "Anonymous"
-authors: [ "Anonymous" ]
-homepage: "none"
+maintainer: "Zichen Zhang <zichenzhang@nyu.edu>"
+bug-reports: "https://github.com/u8cat/ficus/issues"
+authors: [
+  "Zichen Zhang <zichenzhang@nyu.edu>"
+  "Simon Oddershede Gregersen <gregersen@cispa.de>"
+  "Joseph Tassarotti <jt4767@nyu.edu>"
+]
+homepage: "https://github.com/u8cat/ficus"
+dev-repo: "git+https://github.com/u8cat/ficus.git"
+version: "dev"
 license: "LGPL-3.0-or-later"
-build: [dune build --profile dev "rocq-ficus.install"]
-install: [dune install rocq-ficus]
-remove: [ "sh" "-c" "rm -rf '%{lib}%/coq/user-contrib/rocq-ficus" ]
+
+build: ["dune" "build" "--profile" "dev" "rocq-ficus.install"]
+install: ["dune" "install" "rocq-ficus"]
+remove: [ "sh" "-c" "rm -rf '%{lib}%/coq/user-contrib/ficus'" ]
+
 depends: [
   "rocq-core" { (= "9.1.0") }
   "rocq-stdlib"

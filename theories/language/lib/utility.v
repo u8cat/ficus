@@ -1,3 +1,12 @@
+(* This file is originally part of Iris (heap_lang/lib/assert.v,
+   heap_lang/lib/diverge.v, heap_lang/lib/unwrap.v), and it has been modified
+   for Ficus.
+
+   Copyright: Iris developers and contributors
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules.
 

@@ -1,4 +1,10 @@
 (* crashconc.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import gmap_view gset coPset.
 From ficus.program_logic Require Import reasoning_rules transformer.
@@ -10,7 +16,7 @@ Context `{!heapGS Σ, !cbrwES Σ}.
 Program Definition CRASHCONC_pre (CRASHCONC: iWorldO -d> iEffO -d> iEffO): iWorldO -d> iEffO -d> iEffO := λ W Ψ,
   DURA W (Ψ <+> FORK (W<+>CBrwEn ⊤ emp) (CRASHCONC W Ψ)).
 
-Local Instance CONC_contractive : Contractive (CRASHCONC_pre).
+Local Instance CRASHCONC_contractive : Contractive (CRASHCONC_pre).
 Proof.
   rewrite /CRASHCONC_pre /FORK => n CRASHCONC CRASHCONC' Hn W Ψ.
   repeat (f_contractive || f_equiv).

@@ -1,3 +1,11 @@
+(* This file is originally part of ReLoC (logic/model.v), and it has been
+   modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import ltac_tactics.
 From ficus.language.effects.impl Require Import thread_state.
 From iris.program_logic Require Export weakestpre.
@@ -6,7 +14,7 @@ From ficus.language.worlds Require Import invariants.
 From ficus.rel_logic Require Export spec_gen.
 From ficus.rel_logic.effects Require Export spec_distr.
 
-(** Semantic intepretation of types *)
+(** Semantic interpretation of types *)
 Record lrel Σ := LRel {
   lrel_car :> val → val → iProp Σ;
   lrel_persistent v1 v2 : Persistent (lrel_car v1 v2)
@@ -250,11 +258,11 @@ Notation "'REL' e1 '<<' e2 '@' E ':' A" :=
    A at level 200,
    format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  '@'  E  :  A ']'").
 
-Notation "'REL' e1 '<<' e2   ':' A" :=
+Notation "'REL' e1 '<<' e2 ':' A" :=
   (refines ⊤ e1%E e2%E ⊥ A%lrel)
   (at level 100, e1, e2 at next level,
    A at level 200,
-   format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2   :  A ']'").
+   format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  :  A ']'").
 
 Section monadic.
   Context `{!relocGS Σ}.

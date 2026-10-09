@@ -1,14 +1,28 @@
 (* tactics.v *)
+(* This file is originally part of Hazel (program_logic/tactics.v), and it has
+   been modified for Ficus.
+
+   Copyright (C) 2020-2024 Paulo Emílio de Vilhena and François Pottier
+   Copyright (C) 2024-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: LGPL-3.0-or-later
+
+   Ficus is free software: you can redistribute it and/or modify it under
+   the terms of the GNU Lesser General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version.
+
+   Ficus is distributed in the hope that it will be useful, but WITHOUT ANY
+   WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+   FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for
+   more details.
+
+   You should have received a copy of the GNU Lesser General Public License
+   along with Ficus. If not, see <https://www.gnu.org/licenses/>. *)
 
 (* In this file, we define simple tactics for manipulating a weakest
    precondition. In particular, we wish to automate two kinds of reasoning:
    the application of the bind rule and the application of the step rule.
-
-   Because in this project we study more than one notion of weakest
-   precondition, we try to achieve modularity with respect to the underlying
-   definition of this notion. Therefore, we parameterize the core tactics with
-   the lemma that proves either the bind rule or the step rule for the
-   corresponding notion of weakest precondition.
 *)
 
 From stdpp Require Import hlist.
@@ -34,19 +48,19 @@ Tactic Notation "ewp_expr_eval" tactic3(t) :=
   | |- envs_entails _ (ewp_def ?W1 ?W2 ?e ?Ψ1 ?ϕ) =>
     notypeclasses refine (tac_wp_expr_eval _ _ _ _ _ e _ _ _);
       [let x := fresh in intros x; t; unfold x; notypeclasses refine eq_refl|]
-  | _ => fail "ewp_expr_eval: not a 'ewp'"
+  | _ => fail "ewp_expr_eval: not an 'ewp'"
   end.
 Ltac ewp_expr_simpl := ewp_expr_eval simpl.
 
 (* -------------------------------------------------------------------------- *)
 
-(* Tactics [reshape_expr_*] reshapes [e] to [fill e' K] such that [tac K e'] succeeds.
-   When there exist multiple possible reshaping, [reshape_expr_least] chooses the smallest
+(* Tactics [reshape_expr_*] reshape [e] to [fill K e'] such that [tac K e'] succeeds.
+   When there exist multiple possible reshapings, [reshape_expr_least] chooses the smallest
    [e'] and [reshape_expr_greatest] chooses the largest [e']. *)
 Ltac reshape_expr_least e tac :=
   (* Context constructed by [add_item] has *smaller* context item in the front,
      while the context used by [fill] has *larger* context item in the front.
-     For compatability with [fill], the tactic reverses the context before calling [tac].*)
+     For compatibility with [fill], the tactic reverses the context before calling [tac].*)
   let reverse_ctx k :=
     let rec go acc k :=
       match k with
@@ -114,7 +128,8 @@ Ltac reshape_expr_greatest e tac :=
 
 (** [EWP]-Specific Tactics. *)
 
-(* This class is switch on whether [ewp_pure_core] unfolds function definitions. *)
+(* These classes are switches on whether [ewp_pure_core] unfolds function
+   definitions and whether it reduces [Do (Val _)], respectively. *)
 Class EwpPureCore_Rec := { }.
 Class EwpPureCore_Do := { }.
 
@@ -210,7 +225,7 @@ Tactic Notation "ewp_bind" open_constr(efoc) :=
       | _ => unify e' efoc; ewp_bind_core K W1 false
       end)
           | fail 1 "ewp_bind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_bind: not a 'ewp'"
+  | _ => fail "ewp_bind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_bind" open_constr(efoc) "with" uconstr(W3) :=
@@ -223,7 +238,7 @@ Tactic Notation "ewp_bind" open_constr(efoc) "with" uconstr(W3) :=
       | _ => unify e' efoc; ewp_bind_core K W3 true
       end)
           | fail 1 "ewp_bind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_bind: not a 'ewp'"
+  | _ => fail "ewp_bind: not an 'ewp'"
   end.
 
 (* The complementary version of [ewp_bind] that finds the greatest expression matching [efoc]. *)
@@ -237,7 +252,7 @@ Tactic Notation "ewp_cobind" open_constr(efoc) :=
       | _ => unify e' efoc; ewp_bind_core K W1 false
       end)
           | fail 1 "ewp_cobind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_cobind: not a 'ewp'"
+  | _ => fail "ewp_cobind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_cobind" open_constr(efoc) "with" uconstr(W3) :=
@@ -250,7 +265,7 @@ Tactic Notation "ewp_cobind" open_constr(efoc) "with" uconstr(W3) :=
       | _ => unify e' efoc; ewp_bind_core K W3 true
       end)
           | fail 1 "ewp_cobind: cannot find" efoc "in" e ]
-  | _ => fail "ewp_cobind: not a 'ewp'"
+  | _ => fail "ewp_cobind: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_value" :=
@@ -279,7 +294,7 @@ Tactic Notation "ewp_pure" open_constr(efoc) :=
         try ewp_expr_simpl
       )
           | fail 1 "ewp_pure: cannot find" efoc "in" e ]
-  | _ => fail "ewp_pure: not a 'ewp'"
+  | _ => fail "ewp_pure: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_pure" := ewp_pure _.
@@ -298,7 +313,7 @@ Tactic Notation "ewp_pure" open_constr(efoc) "credit:" constr(Hcred) :=
         try ewp_expr_simpl
       )
           | fail 1 "ewp_pure: cannot find" efoc "in" e ]
-  | _ => fail "ewp_pure: not a 'ewp'"
+  | _ => fail "ewp_pure: not an 'ewp'"
   end.
 
 Tactic Notation "ewp_pure" "credit:" constr(Hcred) := ewp_pure _ credit: Hcred.
@@ -319,28 +334,9 @@ Tactic Notation "ewp_pures" "credit:" constr(Hcred) :=
 Module EwpApplyImpl.
   Import Ltac2 Printf.
 
-  (* We have to copy the definition from ltac_tactics.v because there is no way to use a locate
-  tactic. But inconsistently, iSpecializePat_go is not local. *)
-  Local Ltac iSpecializeArgs_go H xs :=
-  lazymatch xs with
-  | hnil => idtac
-  | hcons ?x ?xs =>
-     notypeclasses refine (tac_forall_specialize _ H _ _ _ _ _ _ _);
-       [pm_reflexivity ||
-        let H := pretty_ident H in
-        fail "iSpecialize:" H "not found"
-       |tc_solve ||
-        let P := match goal with |- IntoForall ?P _ => P end in
-        fail "iSpecialize: cannot instantiate" P "with" x
-       |lazymatch goal with (* Force [A] in [ex_intro] to deal with coercions. *)
-        | |- ∃ _ : ?A, _ =>
-          notypeclasses refine (@ex_intro A _ x _)
-        end; [shelve..|pm_reduce; iSpecializeArgs_go H xs]]
-  end.
-
-  (* constr's can only be accessed with there is only one goal in focus, so use
+  (* constr's can only be accessed when there is only one goal in focus, so use
     wrap to access constr's (TODO: this statement is based on my experience, and
-    I don't how Rocq document describes this behavior) *)
+    I don't know how Rocq document describes this behavior) *)
   Ltac2 Notation "wrap" f(thunk(tactic)) :=
     Control.focus 1 1 (f).
 
@@ -358,7 +354,7 @@ Module EwpApplyImpl.
       | bi_forall (λ (x: ?t1), @?t2 x) =>
         let v := '(_ : $t1) in
         let t2 := eval lazy beta in ($t2 $v) in
-        ltac1:(name v|- iSpecializeArgs_go name (hcons v hnil)) (Ltac1.of_constr name) (Ltac1.of_constr v);
+        ltac1:(name v|- _iSpecializeArgs_go name (hcons v hnil)) (Ltac1.of_constr name) (Ltac1.of_constr v);
         type_goal name t2
       | ?t => Control.throw (Tactic_failure (Some (fprintf "ewp_apply: the tail of %t is not an 'ewp', tail = %t" lem t)))
       end) in
@@ -379,9 +375,9 @@ Module EwpApplyImpl.
         lazymatch iTypeOf H with Some (_, ?t) => unify H_name H; unify H_type t end))
         (Ltac1.of_constr lem) (Ltac1.of_constr h_name) (Ltac1.of_constr h_type);
       (* Protocol of lem.
-        ψ_lem_lhs is the protocol in premise (typically on the LHS a TCEffLe),
-        ψ_lem_rhs is the protocol in the tail EWP (typically on the RHS a TCEffLe)
-        ψ_lem_lhs is the actual protocol required by lem, and ψ_lem_rhs is placeholder
+        ψ_lem_lhs is the protocol in premise (typically on the LHS of a TCEffLe),
+        ψ_lem_rhs is the protocol in the tail EWP (typically on the RHS of a TCEffLe).
+        ψ_lem_lhs is the actual protocol required by lem, and ψ_lem_rhs is a placeholder
         for the goal lem applies to. *)
       let (e',ψ_lem_rhs) := type_goal h_name h_type in
       let k := wrap ('(_ : ectx)) in

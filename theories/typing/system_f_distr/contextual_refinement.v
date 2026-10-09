@@ -1,4 +1,12 @@
 (** Notion of contextual refinement & proof that it is a precongruence wrt the logical relation *)
+(* This file is originally part of ReLoC (typing/contextual_refinement.v), and
+   it has been modified for Ficus.
+
+   Copyright: ReLoC developers and contributors
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From Autosubst Require Import Autosubst.
 From iris.proofmode Require Import proofmode.
 From ficus.language Require Export peff_lang effects.distr.
@@ -214,9 +222,7 @@ Inductive typed_ctx : ctx → stringmap type → type → stringmap type → typ
      typed_ctx K Γ1 τ1 Γ2 τ2 →
      typed_ctx (k :: K) Γ1 τ1 Γ3 τ3.
 
-(** The main definition of contextual refinement that we use. An
-    alternative (equivalent) formulation which observes only
-    termination can be found in [contextual_refinement_alt.v] *)
+(** The main definition of contextual refinement that we use. *)
 Definition ctx_refines (Γ : stringmap type) (handlers : expr → expr)
     (e e' : expr) (τ : type) : Prop := ∀ K (b : bool),
   typed_ctx K Γ τ ∅ TBool →

@@ -1,5 +1,12 @@
-(* predet/handlers.v — Phase C: operational reductions of the run-handlers.
-   Work in progress: reduction steppers + initialization lemmas. *)
+(* predet/handlers.v — operational reductions of the run-handlers. *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
+(* Reduction steppers + initialization, resolution, and inversion lemmas. *)
+
 
 From stdpp Require Import binders strings.
 From iris.proofmode Require Import proofmode.
@@ -237,7 +244,7 @@ Proof.
         | Observe (Val ?w) =>
           exists ([w] : list observation);
           eapply (@Ectx_prim_step _ _ _ k (Observe (Val w)) (Val (LitV LitUnit)));
-          [ reflexivity | reflexivity | apply ResolveS ]
+          [ reflexivity | reflexivity | apply ObserveS ]
         end)
     end. }
   (* phase 3: reinstall the deep handler, re-enter the shallow handler, resume *)
@@ -413,7 +420,7 @@ Lemma reducible_Observe (v : val) : reducible (Observe (Val v)) ().
 Proof.
   exists [v], (Val (LitV LitUnit)), (), [].
   apply (Ectx_prim_step _ [v] _ [] (Observe (Val v)) (Val (LitV LitUnit)));
-    [done|done|apply ResolveS].
+    [done|done|apply ObserveS].
 Qed.
 
 Lemma PickState_reducible (k0 : ectx) : reducible (PickState k0) ().

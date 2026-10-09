@@ -1,4 +1,10 @@
 (* transformer.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import gset.
 From ficus.language Require Import peff_lang.
@@ -6,15 +12,15 @@ From ficus.program_logic Require Import wupd protocols.
 
 (* This file provides typeclasses for automated sub-protocol resolving.
 When defining a new protocol (transformer), the user should consider
-instaniating the following typeclasses:
+instantiating the following typeclasses:
   0. Transformer
   1. LowerProtocol
   2. LiftProtocolStep *)
 
 (* -------------------------------------------------------------------------- *)
-(* A typeclass for [Ψ1 ⊑ Ψ2]. The costs of its instances follow this convension:
+(* A typeclass for [Ψ1 ⊑ Ψ2]. The costs of its instances follow this convention:
   0. [TCEffLe_refl] has cost 0.
-  1. Cost between 1 and 9 are reserved.
+  1. Costs between 1 and 9 are reserved.
   2. Instances for lossless simplification have cost between 10 and 19.
   3. Instances for exploring have cost between 20 and 29.
 Generally, users should avoid instantiating this typeclass. *)
@@ -23,7 +29,7 @@ Class TCEffLe {Σ: gFunctors} (Ψ1: iEff Σ) (Ψ2: iEff Σ) :=
 Global Hint Mode TCEffLe - ! + : typeclass_instances.
 Global Arguments TCEffLe_le {_} _%_ieff _%_ieff.
 
-(* This instance immediate solves the goal and should always be tried first. *)
+(* This instance immediately solves the goal and should always be tried first. *)
 Global Instance TCEffLe_refl {Σ: gFunctors} (Ψ: iEff Σ) : TCEffLe Ψ Ψ | 0.
 Proof. rewrite /TCEffLe. iApply iEff_le_refl. Qed.
 
@@ -41,9 +47,9 @@ Proof.
   - by iApply (TCEffLe_le Ψ2).
 Qed.
 
-(* The following two instances handler goal [Ψ1 ⊑ Ψ2 <+> Ψ3]. The cost of
+(* The following two instances handle goal [Ψ1 ⊑ Ψ2 <+> Ψ3]. The cost of
   [TCEffLe_sum_l] is lower because operator <+> is right-associated, thus
-  for goal in form [e ⊑ Ψ1 <+> Ψ2 <+> Ψ3 <+> ... <+> Ψn], applying [TCEffLe_sum_l]
+  for a goal of the form [e ⊑ Ψ1 <+> Ψ2 <+> Ψ3 <+> ... <+> Ψn], applying [TCEffLe_sum_l]
   will result in a goal with a singleton RHS, [e ⊑ Ψ1], which fails quicker. *)
 Global Instance TCEffLe_sum_l {Σ: gFunctors} (e1 e2 Ψ : iEff Σ) :
   TCEffLe Ψ e1 → TCEffLe Ψ (e1<+>e2) | 24.
@@ -108,7 +114,7 @@ Proof.
     by rewrite !transformer_sum.
 Qed. *)
 
-(* This instance has lower cost than [TCEffLe_conj] because it generate fewer goals. *)
+(* This instance has lower cost than [TCEffLe_conj] because it generates fewer goals. *)
 Global Instance TCEffLe_transformer_mono {Σ: gFunctors} (T : iEff Σ → iEff Σ) (Ψ1 Ψ2 : iEff Σ) :
   Transformer T → TCEffLe Ψ1 Ψ2 → TCEffLe (T Ψ1) (T Ψ2) | 13.
 Proof.
@@ -142,12 +148,12 @@ Proof.
   iApply (iEff_le_trans _ Ψ2); iApply TCEffLe_le.
 Qed.
 
-(* A typical specificiation is in form
+(* A typical specification is of the form
       ∀ Ψ Φ `{!TCEffLe PROTO Ψ}, Pre -∗ ▷(∀ v, Post -∗ Φ v) -∗ EWP xxx <| Ψ |> {{ Φ }}
   Here, we call Ψ a protocol parameter since it is an arbitrary protocol
   that is greater than PROTO. Lemma [activate] turns hypothesis [TCEffLe PROTO Ψ]
-  into [LowerProtocol Ψ PROTO] so that the typeclass solver will consider
-  lowering Ψ. This tactic is typically used at the beginning of a proof. *)
+  into [LowerProtocolParameter Ψ PROTO] so that the typeclass solver will consider
+  lowering Ψ. This lemma is typically used at the beginning of a proof. *)
 
 (* This typeclass is the same as [LowerProtocol], but it has higher precedence
   for constructing [TCEffLe]. *)
@@ -185,11 +191,11 @@ Tactic Notation "protocol_parameter" constr(Ψ) :=
 
 (* Input parameters: Ψ Ψ_target
   Output parameters: W_end Ψ' Post
-This typeclass handles a goal in form
+This typeclass handles a goal of the form
   EWP ?e @ W_begin, _ <| Ψ |> {{ _ }}
 where the first step of [e] should be an effect-raising expression.
 
-To prove this goal, Ficus first uses `ewp_xxx ... with W_end` to turn it to
+To prove this goal, Ficus first uses `ewp_xxx ... with W_end` to turn it into
   iEff_car Ψ ?v (λ r, |=⟨⊥,W_end⟩=> EWP _ @ W_end,_ {{Φ}})
 
 It then uses [lift_protocol] to turn the goal into
@@ -214,7 +220,7 @@ Global Hint Mode LiftProtocol - - + ! - - - : typeclass_instances.
   Output parameters: W_end Ψ' Post
 This class models a single step in a protocol transformer. Unlike [LiftProtocol],
 this typeclass makes no guarantee on [Ψ'], but instead uses the most “direct”
-protocol as the output. Typcially, if [Ψ] = [T Ψ₀], then [Ψ'] = [Ψ₀].
+protocol as the output. Typically, if [Ψ] = [T Ψ₀], then [Ψ'] = [Ψ₀].
 *)
 Class LiftProtocolStep `{!wupdGS Σ} Ψ W_end Ψ' Post :=
   lift_protocol_step: ∀ v W Φ,

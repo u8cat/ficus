@@ -1,4 +1,9 @@
 (* adisk_run.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
 
 From iris.proofmode Require Import proofmode.
 From iris.algebra Require Import excl gmap_view.
@@ -36,8 +41,8 @@ Section verification.
   Proof.
     protocol_parameter Ψ.
     iIntros "Hmain Hinit_buf".
-    iMod adisk_preinv_alloc as (HadiskEN) "Hpreinv".
-    iSpecialize ("Hmain" $! HadiskEN).
+    iMod adisk_preinv_alloc as (HadiskES) "Hpreinv".
+    iSpecialize ("Hmain" $! HadiskES).
     iMod (ads_modality_strong_elim with "Hpreinv Hmain") as "[Hpreinv Hmain]".
     ewp_lam. ewp_write.
     iDestruct (adisk_inv_alloc γ with "[$]") as "Hinv".
@@ -48,7 +53,7 @@ Section verification.
     iMod (wupd_ewp_inv ⊥ with "Hmain") as "Hmain"; [world_solver..|].
     iModIntro.
     iApply (ewp_deep_try_with with "Hmain").
-    iLöb as "IH" forall (HadiskEN).
+    iLöb as "IH" forall (HadiskES).
     rewrite !deep_handler_unfold. iSplit.
     - iIntros (y) "Hy". by ewp_pures.
     - iIntros (args k).
@@ -91,8 +96,8 @@ Section verification.
   Proof.
     protocol_parameter Ψ.
     iIntros "Hinit_buf Hmain".
-    iMod adisk_preinv_alloc as (HadiskEN) "Hpreinv".
-    iSpecialize ("Hmain" $! HadiskEN).
+    iMod adisk_preinv_alloc as (HadiskES) "Hpreinv".
+    iSpecialize ("Hmain" $! HadiskES).
     iMod (ads_modality_strong_elim with "Hpreinv Hmain") as "[Hpreinv Hmain]".
     ewp_lam. ewp_write.
     iDestruct (adisk_inv_alloc γ with "[$]") as "Hinv".
@@ -103,7 +108,7 @@ Section verification.
     iMod (wupd_ewp_inv ⊥ with "Hmain") as "Hmain"; [world_solver..|].
     iModIntro.
     iApply (ewp_deep_try_with with "Hmain").
-    iLöb as "IH" forall (HadiskEN).
+    iLöb as "IH" forall (HadiskES).
     rewrite !deep_handler_unfold. iSplit.
     - iIntros (y) "Hy". by ewp_pures.
     - iIntros (args k).

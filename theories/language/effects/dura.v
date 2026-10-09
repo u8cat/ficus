@@ -1,4 +1,10 @@
 (* dura.v *)
+(* This file is part of Ficus.
+
+   Copyright (C) 2025-2026 Zichen Zhang, Simon Oddershede Gregersen,
+   and Joseph Tassarotti
+   SPDX-License-Identifier: BSD-3-Clause OR LGPL-3.0-or-later *)
+
 (* TODO: This could be generalized to “parameterized atom”. *)
 From iris.proofmode Require Import proofmode.
 From ficus.program_logic Require Import reasoning_rules transformer.
@@ -173,7 +179,7 @@ Section client_rules.
       iApply ("IH" with "HR' Hewp' Hclose").
   Qed.
 
-  (* This does not hold, so users should always work on upward closures of ewpc. *)
+  (* This does not hold, so users should always work on upward closures of EWP under [DURA]. *)
   (* Lemma DURA_ewp_mono W Ψ Φ Φ' R R' e :
     (∀ v, Φ v =⟨W<+>CBrwEn ⊤ R⟩=∗ Φ' v) ∧ (R =⟨W<+>CBrwEn ⊤ R⟩=∗ R') -∗
     EWP e @ W<+>CBrwEn ⊤ R <|DURA W Ψ|> {{ Φ }} -∗
