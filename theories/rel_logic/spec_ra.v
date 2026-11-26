@@ -29,7 +29,7 @@ Section theory.
   #[global] Instance spec_ra_spec_gen `{!wupdGS Σ} e₀ : spec_gen (spec e₀).
   Proof.
     constructor.
-    iIntros (??? Hstep Hs).
+    iIntros (???? Hstep Hs).
     iModIntro. iPureIntro. intros.
     eapply rtc_r ; [done|].
     eapply (erased_step_fill_prim_step []).

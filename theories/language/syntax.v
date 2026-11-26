@@ -443,6 +443,7 @@ Section eq_decidable.
 
   (* Expressions. *)
   Definition eq_dec_Val_case v (Hv : Q v) : P (Val v).
+  Proof.
     refine (λ e',
       match e' with
       | Val v' => cast_if (Hv v')
@@ -450,6 +451,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Do_case e (He : P e) : P (Do e).
+  Proof.
     refine (λ e',
       match e' with
       | Do e' => cast_if (He e')
@@ -457,6 +459,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Eff_case v k (Hv : Q v) (Hk : S k) : P (Eff v k).
+  Proof.
     refine (λ e',
       match e' with
       | Eff v' k' => cast_if_and (Hv v') (Hk k')
@@ -465,6 +468,7 @@ Section eq_decidable.
   Defined.
   Definition eq_dec_TryWith_case e1 e2 e3
     (He1: P e1) (He2 : P e2) (He3 : P e3) : P (TryWith e1 e2 e3).
+  Proof.
     refine (λ e',
       match e' with
       | TryWith e1' e2' e3' => cast_if_and3 (He1 e1') (He2 e2') (He3 e3')
@@ -472,6 +476,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Var_case x : P (Var x).
+  Proof.
     refine (λ e',
       match e' with
       | Var x' => cast_if (decide (x = x'))
@@ -479,6 +484,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Rec_case f x e (He : P e) : P (Rec f x e).
+  Proof.
     refine (λ e',
       match e' with
       | Rec f' x' e' => cast_if_and3 (decide (f = f')) (decide (x = x')) (He e')
@@ -486,6 +492,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_App_case e1 e2 (He1 : P e1) (He2 : P e2) : P (App e1 e2).
+  Proof.
     refine (λ e',
       match e' with
       | App e1' e2' => cast_if_and (He1 e1') (He2 e2')
@@ -493,6 +500,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_UnOp_case op e (He : P e) : P (UnOp op e).
+  Proof.
     refine (λ e',
       match e' with
       | UnOp op' e' => cast_if_and (decide (op = op')) (He e')
@@ -501,6 +509,7 @@ Section eq_decidable.
   Defined.
   Definition eq_dec_BinOp_case op e1 e2
     (He1 : P e1) (He2 : P e2 ) : P (BinOp op e1 e2).
+  Proof.
     refine (λ e',
       match e' with
       | BinOp op' e1' e2' => cast_if_and3 (decide (op = op')) (He1 e1') (He2 e2')
@@ -509,6 +518,7 @@ Section eq_decidable.
   Defined.
   Definition eq_dec_If_case e1 e2 e3
     (He1 : P e1) (He2 : P e2) (He3 : P e3) : P (If e1 e2 e3).
+  Proof.
     refine (λ e',
       match e' with
       | If e1' e2' e3' => cast_if_and3 (He1 e1') (He2 e2') (He3 e3')
@@ -517,6 +527,7 @@ Section eq_decidable.
   Defined.
   Definition eq_dec_Pair_case e1 e2
     (He1 : P e1) (He2 : P e2 ) : P (Pair e1 e2).
+  Proof.
     refine (λ e',
       match e' with
       | Pair e1' e2' => cast_if_and (He1 e1') (He2 e2')
@@ -524,6 +535,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Fst_case e (He : P e) : P (Fst e).
+  Proof.
     refine (λ e',
       match e' with
       | Fst e' => cast_if (He e')
@@ -531,6 +543,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Snd_case e (He : P e) : P (Snd e).
+  Proof.
     refine (λ e',
       match e' with
       | Snd e' => cast_if (He e')
@@ -538,6 +551,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_InjL_case e (He : P e) : P (InjL e).
+  Proof.
     refine (λ e',
       match e' with
       | InjL e' => cast_if (He e')
@@ -545,6 +559,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_InjR_case e (He : P e) : P (InjR e).
+  Proof.
     refine (λ e',
       match e' with
       | InjR e' => cast_if (He e')
@@ -553,6 +568,7 @@ Section eq_decidable.
   Defined.
   Definition eq_dec_Case_case e0 e1 e2
     (He0 : P e0) (He1 : P e1) (He2 : P e2) : P (Case e0 e1 e2).
+  Proof.
     refine (λ e',
       match e' with
       | Case e0' e1' e2' => cast_if_and3 (He0 e0') (He1 e1') (He2 e2')
@@ -560,6 +576,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Pick_case: P Pick.
+  Proof.
     refine (λ e',
       match e' with
       | Pick => left _
@@ -567,6 +584,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_Observe_case e (He : P e) : P (Observe e).
+  Proof.
     refine (λ e',
       match e' with
       | Observe e' => cast_if (He e')
@@ -576,6 +594,7 @@ Section eq_decidable.
 
   (* Values. *)
   Definition eq_dec_LitV_case l : Q (LitV l).
+  Proof.
     refine (λ v',
       match v' with
       | LitV l' => cast_if (decide (l = l'))
@@ -583,6 +602,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_RecV_case f x e (He : P e) : Q (RecV f x e).
+  Proof.
     refine (λ v',
       match v' with
       | RecV f' x' e' => cast_if_and3 (decide (f = f')) (decide (x = x')) (He e')
@@ -590,6 +610,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_PairV_case v1 v2 (Hv1 : Q v1) (Hv2 : Q v2) : Q (PairV v1 v2).
+  Proof.
     refine (λ v',
       match v' with
       | PairV v1' v2' => cast_if_and (Hv1 v1') (Hv2 v2')
@@ -597,6 +618,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_InjLV_case v (Hv : Q v) : Q (InjLV v).
+  Proof.
     refine (λ v',
       match v' with
       | InjLV v' => cast_if (Hv v')
@@ -604,6 +626,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_InjRV_case v (Hv : Q v) : Q (InjRV v).
+  Proof.
     refine (λ v',
       match v' with
       | InjRV v' => cast_if (Hv v')
@@ -611,6 +634,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_ContV_case k (Hk : S k) : Q (ContV k).
+  Proof.
     refine (λ v',
       match v' with
       | ContV k' => cast_if (Hk k')
@@ -627,6 +651,7 @@ Section eq_decidable.
 
   (* Frames. *)
   Definition eq_dec_AppLCtx_case v2 (Hv2 : Q v2) : R (AppLCtx v2).
+  Proof.
     refine (λ f',
       match f' with
       | AppLCtx v2' => cast_if (Hv2 v2')
@@ -634,6 +659,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_AppRCtx_case e1 (He1 : P e1) : R (AppRCtx e1).
+  Proof.
     refine (λ f',
       match f' with
       | AppRCtx e1' => cast_if (He1 e1')
@@ -641,6 +667,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_DoCtx_case : R (DoCtx).
+  Proof.
     refine (λ f',
       match f' with
       | DoCtx => left _
@@ -649,6 +676,7 @@ Section eq_decidable.
   Defined.
   Definition eq_dec_TryWithCtx_case e2 e3
     (He2 : P e2) (He3 : P e3) : R (TryWithCtx e2 e3).
+  Proof.
     refine (λ f',
       match f' with
       | TryWithCtx e2' e3' => cast_if_and (He2 e2') (He3 e3')
@@ -656,6 +684,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_UnOpCtx_case op : R (UnOpCtx op).
+  Proof.
     refine (λ f',
       match f' with
       | UnOpCtx op' => cast_if (decide (op = op'))
@@ -663,6 +692,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_BinOpLCtx_case op v2 (Hv2 : Q v2) : R (BinOpLCtx op v2).
+  Proof.
     refine (λ f',
       match f' with
       | BinOpLCtx op' v2' => cast_if_and (decide (op = op')) (Hv2 v2')
@@ -670,6 +700,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_BinOpRCtx_case op e1 (He1 : P e1) : R (BinOpRCtx op e1).
+  Proof.
     refine (λ f',
       match f' with
       | BinOpRCtx op' e1' => cast_if_and (decide (op = op')) (He1 e1')
@@ -677,6 +708,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_IfCtx_case e1 e2 (He1 : P e1) (He2 : P e2) : R (IfCtx e1 e2).
+  Proof.
     refine (λ f',
       match f' with
       | IfCtx e1' e2' => cast_if_and (He1 e1') (He2 e2')
@@ -684,6 +716,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_PairLCtx_case v2 (Hv2 : Q v2) : R (PairLCtx v2).
+  Proof.
     refine (λ f',
       match f' with
       | PairLCtx v2' => cast_if (Hv2 v2')
@@ -691,6 +724,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_PairRCtx_case e1 (He1 : P e1) : R (PairRCtx e1).
+  Proof.
     refine (λ f',
       match f' with
       | PairRCtx e1' => cast_if (He1 e1')
@@ -698,14 +732,19 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_FstCtx_case : R FstCtx.
+  Proof.
     by refine (λ f', match f' with FstCtx => left _ | _ => right _ end). Defined.
   Definition eq_dec_SndCtx_case : R SndCtx.
+  Proof.
     by refine (λ f', match f' with SndCtx => left _ | _ => right _ end). Defined.
   Definition eq_dec_InjLCtx_case : R InjLCtx.
+  Proof.
     by refine (λ f', match f' with InjLCtx => left _ | _ => right _ end). Defined.
   Definition eq_dec_InjRCtx_case : R InjRCtx.
+  Proof.
     by refine (λ f', match f' with InjRCtx => left _ | _ => right _ end). Defined.
   Definition eq_dec_CaseCtx_case e1 e2 (He1 : P e1) (He2 : P e2) : R (CaseCtx e1 e2).
+  Proof.
     refine (λ f',
       match f' with
       | CaseCtx e1' e2' => cast_if_and (He1 e1') (He2 e2')
@@ -713,6 +752,7 @@ Section eq_decidable.
       end); congruence.
   Defined.
   Definition eq_dec_ObserveCtx_case : R ObserveCtx.
+  Proof.
     refine (λ f',
       match f' with
       | ObserveCtx=> left _
@@ -722,8 +762,10 @@ Section eq_decidable.
 
   (* Evaluation contexts. *)
   Definition eq_dec_EmptyCtx_case : S [].
+  Proof.
     by refine (λ f', match f' with [] => left _ | _ => right _ end). Defined.
   Definition eq_dec_ConsCtx_case f k (Hf : R f) (Hk : S k) : S (f :: k).
+  Proof.
     refine (λ f',
       match f' with
       | f' :: k' => cast_if_and (Hf f') (Hk k')

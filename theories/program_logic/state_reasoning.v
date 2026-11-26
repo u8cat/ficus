@@ -49,14 +49,14 @@ Section primitive_proph.
 
   Definition primitive_proph_interp_def (vs : list val) : iProp Σ :=
     own proph_list_name (●E vs).
-  Definition primitive_proph_interp_aux : seal (primitive_proph_interp_def). by eexists. Qed.
+  Definition primitive_proph_interp_aux : seal (primitive_proph_interp_def). Proof. by eexists. Qed.
   Definition primitive_proph_interp := primitive_proph_interp_aux.(unseal).
   Lemma primitive_proph_interp_unseal : primitive_proph_interp = primitive_proph_interp_def.
   Proof. by apply primitive_proph_interp_aux.(seal_eq). Qed.
 
   Definition primitive_proph_def (vs : list val) : iProp Σ :=
     own proph_list_name (◯E vs).
-  Definition primitive_proph_aux : seal (primitive_proph_def). by eexists. Qed.
+  Definition primitive_proph_aux : seal (primitive_proph_def). Proof. by eexists. Qed.
   Definition primitive_proph := primitive_proph_aux.(unseal).
   Lemma primitive_proph_unseal : primitive_proph = primitive_proph_def.
   Proof. by apply primitive_proph_aux.(seal_eq). Qed.

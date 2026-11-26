@@ -43,14 +43,14 @@ Section pointsto_def.
   Context `{hG : !netES Σ}.
   Local Definition net_pointsto_def (a : Z) (M : gset package) : iProp Σ :=
     own (net_name hG) (gmap_view_frag a DfracDiscarded (● (to_mra M) ⋅ ◯ (to_mra M))).
-  Local Definition net_pointsto_aux : seal net_pointsto_def. by eexists. Qed.
+  Local Definition net_pointsto_aux : seal net_pointsto_def. Proof. by eexists. Qed.
   Definition net_pointsto := net_pointsto_aux.(unseal).
   Local Lemma net_pointsto_unseal : net_pointsto = net_pointsto_def.
   Proof. apply net_pointsto_aux.(seal_eq). Qed.
 
   Local Definition net_lowerbound_def (a : Z) (M : gset package) : iProp Σ :=
     own (net_name hG) (gmap_view_frag a DfracDiscarded (◯ (to_mra M))).
-  Local Definition net_lowerbound_aux : seal net_lowerbound_def. by eexists. Qed.
+  Local Definition net_lowerbound_aux : seal net_lowerbound_def. Proof. by eexists. Qed.
   Definition net_lowerbound := net_lowerbound_aux.(unseal).
   Local Lemma net_lowerbound_unseal : net_lowerbound = net_lowerbound_def.
   Proof. apply net_lowerbound_aux.(seal_eq). Qed.

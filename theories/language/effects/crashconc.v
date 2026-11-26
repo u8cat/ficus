@@ -54,6 +54,26 @@ Proof.
   rewrite DURA_eq. f_equiv => R.
 Qed.
 
+(* The fork protocol of [CRASHCONC] is equivalent to FORK' in the paper. *)
+Lemma CRASHFORK_eq v Φ W Ψ : iEff_car (FORK (W<+>CBrwEn ⊤ emp) Ψ) v Φ ⊣⊢
+  (∃ e, ⌜v=(#EFF_FORK, (λ: <>, e))%V⌝ ∗
+    ▷ EWP e @ W<+>CBrwEn ⊤ emp, ⊥ <| Ψ |> {{ _, ∃ Re, |=⟨⊥,W<+>CBrwEn ⊤ Re⟩=> Re }} ∗
+    (True -∗ Φ #())).
+Proof.
+  rewrite FORK_eq.
+  iSplit; iDestruct 1 as (e ->) "[He HΦ]"; iExists e; iFrame "HΦ"; iSplit; [done| |done|]; iNext.
+  - iApply (ewp_wupd (W<+>CBrwEn ⊤ emp)).
+    iApply (ewp_wand with "He"). iIntros (?) "_".
+    iApply wupd_world_intro; first world_solver.
+    iIntros "Hclose". by iExists emp%I.
+  - iApply (ewp_wupd ⊥).
+    iApply (ewp_wand with "He"). iIntros (?) "(%Re & HRe)".
+    iMod "HRe".
+    iApply wupd_world_frame_l_discard.
+    iEval (rewrite -(left_id emp%I bi_sep Re)).
+    by iMod (cbrw_alloc_r nroot Re Re with "[] HRe") as "_"; first by iIntros "!> $".
+Qed.
+
 Global Instance tagged_CRASHCONC W Ψ T `{!tagged_iEff Ψ T}: tagged_iEff (CRASHCONC W Ψ) ({[EFF_FORK]} ∪ T).
 Proof.
   constructor.

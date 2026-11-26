@@ -28,13 +28,13 @@ Section switch.
 
   Local Definition prophEn_def (p : Z) : iProp Σ :=
     ∃ γ, p ↪[ghostmap_name] □ γ ∗ own γ (●MN 0).
-  Local Definition prophEn_aux : seal prophEn_def. by eexists. Qed.
+  Local Definition prophEn_aux : seal prophEn_def. Proof. by eexists. Qed.
   Definition prophEn := prophEn_aux.(unseal).
   Local Definition prophEn_unseal : prophEn = prophEn_def := prophEn_aux.(seal_eq).
 
   Definition prophDis_def (p : Z) : iProp Σ :=
     ∃ γ, p ↪[ghostmap_name] □ γ ∗ own γ (◯MN 1).
-  Local Definition prophDis_aux : seal prophDis_def. by eexists. Qed.
+  Local Definition prophDis_aux : seal prophDis_def. Proof. by eexists. Qed.
   Definition prophDis := prophDis_aux.(unseal).
   Local Definition prophDis_unseal : prophDis = prophDis_def := prophDis_aux.(seal_eq).
 
@@ -114,7 +114,7 @@ Section protocol.
     >> (l: Z) x vs >> S! (PairV #EFF_LOAD #l) {{ l ↦ x ∗ proph l vs ∗ prophEn l }};
     << vs' << R?(x) {{ l ↦ x ∗ ⌜vs = (x,heapOp_to_val heapOpLoad)::vs'⌝ ∗ proph l vs' ∗ prophEn l }}.
 
-  Definition PROPH_LOAD_FRAG: iEff Σ :=
+  Definition PROPH_LOAD_DIS: iEff Σ :=
     >> (l: Z) q x >> S! (PairV #EFF_LOAD #l) {{ l ↦{q} x ∗ prophDis l }};
     R?(x) {{ l ↦{q} x }}.
 
@@ -122,15 +122,19 @@ Section protocol.
     >> (l: Z) x y vs >> S! (PairV #EFF_STORE (PairV #l y)) {{ l ↦ x ∗ proph l vs ∗ prophEn l }};
     << vs' << R?(#()) {{ l ↦ y ∗ ⌜vs = (#(),heapOp_to_val (heapOpStore y))::vs'⌝ ∗ proph l vs' ∗ prophEn l }}.
 
+  Definition PROPH_STORE_DIS: iEff Σ :=
+    >> (l: Z) x y >> S! (PairV #EFF_STORE (PairV #l y)) {{ l ↦ x ∗ prophDis l }};
+    R?(#()) {{ l ↦ y }}.
+
   Definition PROPH_CMPXCHG: iEff Σ :=
     >> (l: Z) w x y vs >> S! (PairV #EFF_CMPXCHG (#l,x,y)%V) {{ l ↦ w ∗ proph l vs ∗ prophEn l }};
     << vs' << R?(PairV w #(bool_decide(w=x))) {{ l↦ (if bool_decide(w=x) then y else w) ∗
       ⌜ vs = ((w,#(bool_decide(w=x)))%V, heapOp_to_val (heapOpCmpXchg x y))::vs'⌝ ∗
       proph l vs' ∗ prophEn l }}.
 
-  Definition PROPH_CMPXCHG_FRAG: iEff Σ :=
-    >> (l: Z) q w x y >> S! (PairV #EFF_CMPXCHG (#l,x,y)%V) {{ l ↦{q} w ∗ ⌜w≠x⌝ ∗ prophDis l }};
-    R?(PairV w #false) {{ l↦{q} w }}.
+  Definition PROPH_CMPXCHG_DIS: iEff Σ :=
+    >> (l: Z) q w x y >> S! (PairV #EFF_CMPXCHG (#l,x,y)%V) {{ l ↦{q} w ∗ ⌜q=DfracOwn 1 ∨ w≠x⌝ ∗ prophDis l }};
+    R?(PairV w #(bool_decide(w=x))) {{ l↦{q} (if bool_decide(w=x) then y else w) }}.
 
   Lemma PROPH_ALLOC_eq v Φ : iEff_car PROPH_ALLOC v Φ ⊣⊢
     (∃ x, ⌜ v = PairV #EFF_ALLOCN (#1,x) ⌝ ∗ True ∗ (∀ l vs, l ↦ x ∗ meta_token l (⊤∖↑prophheapN) ∗ proph l vs ∗ prophEn l -∗ Φ #l)).
@@ -141,15 +145,20 @@ Section protocol.
     (∀ vs', l ↦ x ∗ ⌜vs = (x,heapOp_to_val heapOpLoad)::vs'⌝ ∗ proph l vs' ∗ prophEn l -∗ Φ x)).
   Proof. by rewrite /PROPH_LOAD (iEff_tele_eq' [tele _ _ _] [tele _]). Qed.
 
-  Lemma PROPH_LOAD_FRAG_eq v Φ : iEff_car PROPH_LOAD_FRAG v Φ ⊣⊢
+  Lemma PROPH_LOAD_DIS_eq v Φ : iEff_car PROPH_LOAD_DIS v Φ ⊣⊢
     (∃ (l : Z) q x, ⌜ v = PairV #EFF_LOAD #l ⌝ ∗ (l ↦{q} x ∗ prophDis l) ∗
     (l ↦{q} x -∗ Φ x)).
-  Proof. by rewrite /PROPH_LOAD_FRAG (iEff_tele_eq' [tele _ _ _] [tele]). Qed.
+  Proof. by rewrite /PROPH_LOAD_DIS (iEff_tele_eq' [tele _ _ _] [tele]). Qed.
 
   Lemma PROPH_STORE_eq v Φ : iEff_car PROPH_STORE v Φ ⊣⊢
     (∃ (l: Z) x y vs, ⌜ v = PairV #EFF_STORE (PairV #l y) ⌝ ∗ (l ↦ x ∗ proph l vs ∗ prophEn l) ∗
     (∀ vs', l ↦ y ∗ ⌜vs = (#(),heapOp_to_val (heapOpStore y))::vs'⌝ ∗ proph l vs' ∗ prophEn l -∗ Φ #()) ).
   Proof. by rewrite /PROPH_STORE (iEff_tele_eq' [tele _ _ _ _] [tele _]). Qed.
+
+  Lemma PROPH_STORE_DIS_eq v Φ : iEff_car PROPH_STORE_DIS v Φ ⊣⊢
+    (∃ (l: Z) x y, ⌜ v = PairV #EFF_STORE (PairV #l y) ⌝ ∗ (l ↦ x ∗ prophDis l) ∗
+    (l ↦ y -∗ Φ #())).
+  Proof. by rewrite /PROPH_STORE_DIS (iEff_tele_eq' [tele _ _ _] [tele]). Qed.
 
   Lemma PROPH_CMPXCHG_eq v Φ : iEff_car PROPH_CMPXCHG v Φ ⊣⊢
     (∃ (l: Z) w x y vs, ⌜ v = PairV #EFF_CMPXCHG (#l,x,y)%V ⌝ ∗ (l ↦ w ∗ proph l vs ∗ prophEn l) ∗
@@ -158,10 +167,10 @@ Section protocol.
       proph l vs' ∗ prophEn l -∗ Φ (PairV w #(bool_decide(w=x))))).
   Proof. by rewrite /PROPH_CMPXCHG (iEff_tele_eq' [tele _ _ _ _ _] [tele _]). Qed.
 
-  Lemma PROPH_CMPXCHG_FRAG_eq v Φ : iEff_car PROPH_CMPXCHG_FRAG v Φ ⊣⊢
-    (∃ (l: Z) q w x y, ⌜ v = (PairV #EFF_CMPXCHG (#l,x,y)%V) ⌝ ∗ (l ↦{q} w ∗ ⌜w≠x⌝ ∗ prophDis l) ∗
-    (l↦{q} w -∗ Φ (PairV w #false))).
-  Proof. by rewrite /PROPH_CMPXCHG_FRAG (iEff_tele_eq' [tele _ _ _ _ _] [tele]). Qed.
+  Lemma PROPH_CMPXCHG_DIS_eq v Φ : iEff_car PROPH_CMPXCHG_DIS v Φ ⊣⊢
+    (∃ (l: Z) q w x y, ⌜ v = (PairV #EFF_CMPXCHG (#l,x,y)%V) ⌝ ∗ (l ↦{q} w ∗ ⌜q=DfracOwn 1 ∨ w≠x⌝ ∗ prophDis l) ∗
+    (l↦{q} (if bool_decide(w=x) then y else w) -∗ Φ (PairV w #(bool_decide(w=x))))).
+  Proof. by rewrite /PROPH_CMPXCHG_DIS (iEff_tele_eq' [tele _ _ _ _ _] [tele]). Qed.
 End protocol.
 
 Definition prophheap_run : val := λ: "main",
@@ -199,11 +208,11 @@ Section verification.
   Context `{!heapGS Σ, !heapES Σ, HprophEpreS: !prophEpreS Σ, HprophheapEpreS: !prophheapEpreS Σ}.
   Local Existing Instance proph_inG.
 
-  Definition prophheap_run_spec (main : val) OBS W Ψ Φ `{!TCEffLe (DROP_HEAP_META<+>CMPXCHG) Ψ} :
+  Lemma prophheap_run_spec (main : val) OBS W Ψ Φ `{!TCEffLe (DROP_HEAP_META<+>CMPXCHG) Ψ} :
     primitive_proph OBS -∗
     (∀ (_: prophES Σ) (_: prophheapES Σ), EWP main #() @ W <|
       {[EFF_ALLOCN; EFF_FREE; EFF_LOAD; EFF_STORE; EFF_CMPXCHG]}∖>Ψ <+>
-      PROPH_ALLOC<+>FREE<+>(PROPH_LOAD<+>PROPH_LOAD_FRAG)<+>PROPH_STORE<+>(PROPH_CMPXCHG<+>PROPH_CMPXCHG_FRAG)
+      PROPH_ALLOC<+>FREE<+>(PROPH_LOAD<+>PROPH_LOAD_DIS)<+>(PROPH_STORE<+>PROPH_STORE_DIS)<+>(PROPH_CMPXCHG<+>PROPH_CMPXCHG_DIS)
       |> {{ Φ }}) -∗
     EWP prophheap_run main @ W <| Ψ |> {{ Φ }}.
   Proof.
@@ -328,7 +337,7 @@ Section verification.
           specialize (Hfilter' Hi'_eq_0) as ->.
           f_equal. simpl. rewrite decide_False //.
         * (* load without prophecy variable *)
-          rewrite PROPH_LOAD_FRAG_eq. iDestruct "HΨ" as (l q x ->) "[[Hl #HprophDis] HΦ]".
+          rewrite PROPH_LOAD_DIS_eq. iDestruct "HΨ" as (l q x ->) "[[Hl #HprophDis] HΦ]".
           ewp_pures. ewp_load. ewp_pures.
           ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
           rewrite prophDis_unseal.
@@ -345,36 +354,56 @@ Section verification.
           assert (Hl'_ne_l: l'≠l).
           { intros ->. rewrite lookup_delete_eq // in HGMl'. }
           rewrite /= decide_False // in Hfilter.
-      + rewrite PROPH_STORE_eq. iDestruct "HΨ" as (l x y vs ->) "[(Hl & Hproph & HprophEn) HΦ]".
-        iDestruct "HI" as (M GM OBS) "(Hpp & HM & HGM & %Hdom & HI)".
-        ewp_pures.
-        ewp_store. ewp_pures.
-        ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
-        rewrite proph.proph_unseal prophEn_unseal.
-        iDestruct "HprophEn" as (γ) "[#Hγ Hi●]".
-        iCombine "HM Hproph" gives %HMl.
-        iCombine "HGM Hγ" gives %HGMl.
-        iDestruct (big_sepM_delete _ GM l γ HGMl with "HI") as "[[Hmeta (%i & Hi◯ & %Hfilter)] HI]".
-        iCombine "Hi● Hi◯" gives %Hi_le_0%mono_nat_both_valid.
-        iMod (ghost_map_update (proph_filter l OBS') with "HM Hproph") as "[HM Hproph]".
-        ewp_pures. iApply ("HΦ" with "[$Hl $Hproph $Hγ $Hi●]").
-        { iPureIntro. assert (Hi_eq_0: i=0) by lia.
-        rewrite (Hfilter Hi_eq_0) in HMl. simplify_eq.
-        rewrite /= decide_True //. }
-        iApply "IH". iNext. iFrame "Hpp HM HGM".
-        iSplit.
-        { iPureIntro. rewrite dom_insert_L.
-        assert (l∈dom M) by by apply elem_of_dom. set_solver. }
-        iApply (big_sepM_delete _ GM l γ HGMl). iFrame "Hmeta Hi◯".
-        iSplit. { iPureIntro. rewrite lookup_insert_eq //. }
-        iApply (big_sepM_mono with "HI").
-        iIntros (l' γ' HGMl') "[$ (%i' & $ & %Hfilter')] !%".
-        destruct (decide (l=l')) as [<- | Hl_ne_l'];
-        first rewrite lookup_insert_eq //.
-        rewrite lookup_insert_ne //.
-        intros Hi'_eq_0.
-        specialize (Hfilter' Hi'_eq_0) as ->.
-        f_equal. simpl. rewrite decide_False //.
+      + iDestruct "HI" as (M GM OBS) "(Hpp & HM & HGM & %Hdom & HI)".
+        iDestruct "HΨ" as "[HΨ|HΨ]".
+        * (* store with prophecy variable *)
+          rewrite PROPH_STORE_eq. iDestruct "HΨ" as (l x y vs ->) "[(Hl & Hproph & HprophEn) HΦ]".
+          ewp_pures.
+          ewp_store. ewp_pures.
+          ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
+          rewrite proph.proph_unseal prophEn_unseal.
+          iDestruct "HprophEn" as (γ) "[#Hγ Hi●]".
+          iCombine "HM Hproph" gives %HMl.
+          iCombine "HGM Hγ" gives %HGMl.
+          iDestruct (big_sepM_delete _ GM l γ HGMl with "HI") as "[[Hmeta (%i & Hi◯ & %Hfilter)] HI]".
+          iCombine "Hi● Hi◯" gives %Hi_le_0%mono_nat_both_valid.
+          iMod (ghost_map_update (proph_filter l OBS') with "HM Hproph") as "[HM Hproph]".
+          ewp_pures. iApply ("HΦ" with "[$Hl $Hproph $Hγ $Hi●]").
+          { iPureIntro. assert (Hi_eq_0: i=0) by lia.
+          rewrite (Hfilter Hi_eq_0) in HMl. simplify_eq.
+          rewrite /= decide_True //. }
+          iApply "IH". iNext. iFrame "Hpp HM HGM".
+          iSplit.
+          { iPureIntro. rewrite dom_insert_L.
+          assert (l∈dom M) by by apply elem_of_dom. set_solver. }
+          iApply (big_sepM_delete _ GM l γ HGMl). iFrame "Hmeta Hi◯".
+          iSplit. { iPureIntro. rewrite lookup_insert_eq //. }
+          iApply (big_sepM_mono with "HI").
+          iIntros (l' γ' HGMl') "[$ (%i' & $ & %Hfilter')] !%".
+          destruct (decide (l=l')) as [<- | Hl_ne_l'];
+          first rewrite lookup_insert_eq //.
+          rewrite lookup_insert_ne //.
+          intros Hi'_eq_0.
+          specialize (Hfilter' Hi'_eq_0) as ->.
+          f_equal. simpl. rewrite decide_False //.
+        * (* store without prophecy variable *)
+          rewrite PROPH_STORE_DIS_eq. iDestruct "HΨ" as (l x y ->) "[[Hl #HprophDis] HΦ]".
+          ewp_pures. ewp_store. ewp_pures.
+          ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
+          rewrite prophDis_unseal.
+          iDestruct "HprophDis" as (γ) "[Hγ Hi◯]".
+          iCombine "HGM Hγ" gives %HGMl.
+          ewp_pures. iApply ("HΦ" with "Hl"). iApply "IH". iNext.
+          iFrame "Hpp HM HGM".
+          iSplit; first done.
+          rewrite !(big_sepM_delete _ GM l γ HGMl).
+          iDestruct "HI" as "[[$ _] HI]".
+          iSplit; first by iFrame "Hi◯".
+          iApply (big_sepM_mono with "HI").
+          iIntros (l' γ' HGMl') "[$ (%i' & $ & %Hfilter)] !%".
+          assert (Hl'_ne_l: l'≠l).
+          { intros ->. rewrite lookup_delete_eq // in HGMl'. }
+          rewrite /= decide_False // in Hfilter.
       + iDestruct "HI" as (M GM OBS) "(Hpp & HM & HGM & %Hdom & HI)".
         iDestruct "HΨ" as "[HΨ|HΨ]".
         * (* compare exchange with prophecy variable *)
@@ -438,24 +467,46 @@ Section verification.
             specialize (Hfilter' Hi'_eq_0) as ->.
             f_equal. simpl. rewrite decide_False //.
         * (* compare exchange without prophecy variable *)
-          rewrite PROPH_CMPXCHG_FRAG_eq. iDestruct "HΨ" as (l q w x y ->) "[(Hl & %Hneq & #HprophDis) HΦ]".
+          rewrite PROPH_CMPXCHG_DIS_eq. iDestruct "HΨ" as (l q w x y ->) "[(Hl & %Hq & #HprophDis) HΦ]".
           ewp_pures.
-          ewp_cmpxchg_fail. ewp_pures.
-          ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
-          rewrite prophDis_unseal.
-          iDestruct "HprophDis" as (γ) "[Hγ Hi◯]".
-          iCombine "HGM Hγ" gives %HGMl.
-          ewp_pures. iApply ("HΦ" with "Hl"). iApply "IH". iNext.
-          iFrame "Hpp HM HGM".
-          iSplit; first done.
-          rewrite !(big_sepM_delete _ GM l γ HGMl).
-          iDestruct "HI" as "[[$ _] HI]".
-          iSplit; first by iFrame "Hi◯".
-          iApply (big_sepM_mono with "HI").
-          iIntros (l' γ' HGMl') "[$ (%i' & $ & %Hfilter)] !%".
-          assert (Hl'_ne_l: l'≠l).
-          { intros ->. rewrite lookup_delete_eq // in HGMl'. }
-          rewrite /= decide_False // in Hfilter.
+          destruct (decide (w = x)) as [<-|Hne].
+          --destruct Hq as [->|Hq]; last by exfalso; apply Hq.
+            ewp_cmpxchg_suc.
+            rewrite bool_decide_eq_true_2; last done.
+            ewp_pures.
+            ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
+            rewrite prophDis_unseal.
+            iDestruct "HprophDis" as (γ) "[Hγ Hi◯]".
+            iCombine "HGM Hγ" gives %HGMl.
+            ewp_pures. iApply ("HΦ" with "Hl"). iApply "IH". iNext.
+            iFrame "Hpp HM HGM".
+            iSplit; first done.
+            rewrite !(big_sepM_delete _ GM l γ HGMl).
+            iDestruct "HI" as "[[$ _] HI]".
+            iSplit; first by iFrame "Hi◯".
+            iApply (big_sepM_mono with "HI").
+            iIntros (l' γ' HGMl') "[$ (%i' & $ & %Hfilter)] !%".
+            assert (Hl'_ne_l: l'≠l).
+            { intros ->. rewrite lookup_delete_eq // in HGMl'. }
+            rewrite /= decide_False // in Hfilter.
+          --ewp_cmpxchg_fail.
+            rewrite bool_decide_eq_false_2; last assumption.
+            ewp_pures.
+            ewp_apply (ewp_observe with "Hpp") as (OBS') "[-> Hpp] !>".
+            rewrite prophDis_unseal.
+            iDestruct "HprophDis" as (γ) "[Hγ Hi◯]".
+            iCombine "HGM Hγ" gives %HGMl.
+            ewp_pures. iApply ("HΦ" with "Hl"). iApply "IH". iNext.
+            iFrame "Hpp HM HGM".
+            iSplit; first done.
+            rewrite !(big_sepM_delete _ GM l γ HGMl).
+            iDestruct "HI" as "[[$ _] HI]".
+            iSplit; first by iFrame "Hi◯".
+            iApply (big_sepM_mono with "HI").
+            iIntros (l' γ' HGMl') "[$ (%i' & $ & %Hfilter)] !%".
+            assert (Hl'_ne_l: l'≠l).
+            { intros ->. rewrite lookup_delete_eq // in HGMl'. }
+            rewrite /= decide_False // in Hfilter.
   Qed.
 End verification.
 

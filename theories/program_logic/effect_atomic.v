@@ -203,7 +203,7 @@ Section lang_rules.
   Qed.
 
   Lemma wupd_afternsteps n W P :
-    afternsteps n W P ⊣⊢ |=⟨W,⊥⟩=> afternsteps n ⊥ P.
+    afternsteps n W P ⊣⊢ (|=⟨W,⊥⟩=> afternsteps n ⊥ P).
   Proof.
     destruct n => /=. { by rewrite wupd_idemp_r. }
     iSplit.

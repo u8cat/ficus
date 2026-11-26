@@ -39,7 +39,7 @@ Section definition.
   Context `{!prophES Σ, !diskES Σ, hG : !adiskES Σ}.
   Local Definition adisk_pointsto_def (l: Z) dq (vc v: val) : iProp Σ :=
     l ↪[adisk_name hG] {dq} (vc,v).
-  Local Definition adisk_pointsto_aux : seal (adisk_pointsto_def). by eexists. Qed.
+  Local Definition adisk_pointsto_aux : seal (adisk_pointsto_def). Proof. by eexists. Qed.
   Definition adisk_pointsto := adisk_pointsto_aux.(unseal).
   Local Definition adisk_pointsto_unseal : adisk_pointsto = adisk_pointsto_def :=
     adisk_pointsto_aux.(seal_eq).
@@ -55,7 +55,7 @@ Section definition.
     - [v] is the value visible to the system before a crash
   The assertion consists of two cases:
   Case 1: The buffer of [l] is non-empty, then it contains a value [v] for that location
-          and a prophecy variable [p]. [p] prophesizes whether value [v] will be written-back
+          and a prophecy variable [p]. [p] prophesies whether value [v] will be written back
           to the disk before the next crash.
   Case 2: The buffer of [l] is empty.
   *)
@@ -79,14 +79,14 @@ Section definition.
   (* asynchronous disk start modality *)
   Definition ads_modality_def (P : iProp Σ) : iProp Σ :=
     effect_adisk_preinv ==∗ effect_adisk_preinv ∗ P.
-  Local Definition ads_modality_aux : seal ads_modality_def. by eexists. Qed.
+  Local Definition ads_modality_aux : seal ads_modality_def. Proof. by eexists. Qed.
   Definition ads_modality := ads_modality_aux.(unseal).
   Definition ads_modality_eq : ads_modality = ads_modality_def := ads_modality_aux.(seal_eq).
 
   (*asynchronous disk crash modality*)
   Definition adc_modality_def (P : iProp Σ) : iProp Σ :=
     effect_adisk_postinv ==∗ effect_adisk_postinv ∗ P.
-  Local Definition adc_modality_aux : seal adc_modality_def. by eexists. Qed.
+  Local Definition adc_modality_aux : seal adc_modality_def. Proof. by eexists. Qed.
   Definition adc_modality := adc_modality_aux.(unseal).
   Definition adc_modality_eq : adc_modality = adc_modality_def := adc_modality_aux.(seal_eq).
 End definition.

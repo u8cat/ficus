@@ -43,10 +43,10 @@ Lemma unboxed_type_ref_or_eqtype τ :
 Proof. inversion 1; by econstructor. Qed.
 
 (** Autosubst instances *)
-Global Instance Ids_type : Ids type. derive. Defined.
-Global Instance Rename_type : Rename type. derive. Defined.
-Global Instance Subst_type : Subst type. derive. Defined.
-Global Instance SubstLemmas_type : SubstLemmas type. derive. Qed.
+Global Instance Ids_type : Ids type. Proof. derive. Defined.
+Global Instance Rename_type : Rename type. Proof. derive. Defined.
+Global Instance Subst_type : Subst type. Proof. derive. Defined.
+Global Instance SubstLemmas_type : SubstLemmas type. Proof. derive. Qed.
 
 Definition binop_nat_res_type (op : bin_op) : option type :=
   match op with
@@ -100,9 +100,9 @@ Reserved Notation "⊢ᵥ v : τ" (at level 20, v, τ at next level).
 Notation "⤉ Γ" := (Autosubst_Classes.subst (ren (+1)) <$> Γ) (at level 10, format "⤉ Γ").
 
 (** We model type-level lambdas and applications as thunks *)
-Notation "Λ: e" := (λ: <>, e)%E (at level 200, only parsing).
-Notation "Λ: e" := (λ: <>, e)%V (at level 200, only parsing) : val_scope.
-Notation "'TApp' e" := (App e%E #()%E) (at level 200, only parsing).
+Notation "Λ: e" := (λ: <>, e)%E (at level 10, e at level 200, only parsing).
+Notation "Λ: e" := (λ: <>, e)%V (at level 10, e at level 200, only parsing) : val_scope.
+Notation "'TApp' e" := (App e%E #()%E) (at level 10, e at level 200, only parsing).
 
 (* To unfold a recursive type, we need to take a step. We thus define the
 unfold operator to be the identity function. *)
@@ -110,10 +110,10 @@ Definition rec_unfold : val := λ: "x", "x".
 Definition unpack : val := λ: "x" "y", "y" "x".
 
 Notation "'unpack:' x := e1 'in' e2" := (unpack e1%E (Lam x%binder e2%E))
-  (at level 200, x at level 1, e1, e2 at level 200, only parsing) : expr_scope.
+  (at level 10, x at level 1, e1, e2 at level 200, only parsing) : expr_scope.
 
 Notation "'unpack:' x := e1 'in' e2" := (unpack e1%E (LamV x%binder e2%E))
-  (at level 200, x at level 1, e1, e2 at level 200, only parsing) : val_scope.
+  (at level 10, x at level 1, e1, e2 at level 200, only parsing) : val_scope.
 
 (** Operation lifts *)
 Global Instance insert_binder (A : Type): Insert binder A (stringmap A) :=
@@ -181,7 +181,7 @@ Inductive typed : stringmap type → expr → type → Prop :=
      Γ ⊢ₜ e1 e2 : τ2
   | TLam_typed Γ e τ :
      ⤉ Γ ⊢ₜ e : τ →
-     Γ ⊢ₜ (Λ: e) : ∀: τ
+     Γ ⊢ₜ (Λ: e) : (∀: τ)
   | TApp_typed Γ e τ τ' :
      Γ ⊢ₜ e : (∀: τ) →
      Γ ⊢ₜ e #() : τ.[τ'/]

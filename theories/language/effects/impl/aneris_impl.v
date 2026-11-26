@@ -26,7 +26,7 @@ Section def.
       [∗ map] pack↦is_received ∈ MSG, ∃ φ, ⌜PROTO !! pack.1.2 = Some φ⌝ ∗
         if (is_received : bool) then emp else ▷ φ pack.
 
-    (* per node history is projected from the message history *)
+    (* per-node history is projected from the message history *)
     Definition history_R_inv (MSG : gmap package bool) (HIS : gmap Z (gset package * gset package)) : Prop :=
       map_Forall (λ to RT, ∀ from msg, (from,to,msg) ∈ RT.1 ↔ MSG !! (from,to,msg) = Some true) HIS.
     Definition history_T_inv (MSG : gmap package bool) (HIS : gmap Z (gset package * gset package)) : Prop :=

@@ -23,7 +23,7 @@ Section postcrash.
     ⌜map_Forall (λ p vs, vs = []) m⌝.
 
   Definition postcrash_def (P : iProp Σ) : iProp Σ := crashed -∗ (crashed ∗ P).
-  Local Definition postcrash_aux : seal postcrash_def. by eexists. Qed.
+  Local Definition postcrash_aux : seal postcrash_def. Proof. by eexists. Qed.
   Definition postcrash := postcrash_aux.(unseal).
   Definition postcrash_eq : postcrash = postcrash_def := postcrash_aux.(seal_eq).
 End postcrash.

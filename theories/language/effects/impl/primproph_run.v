@@ -29,3 +29,45 @@ Definition primproph_run : val := λ: "main",
         "k" (do: "args")
   | return λ: "res", "res"
   end.
+
+Section verification.
+  Context `{!heapGS Σ}.
+  Implicit Types Φ: val → iProp Σ.
+
+  Lemma primproph_run_spec (main : val) W Ψ Φ :
+    EWP main #() @ W <| {[primproph.EFF_OBSERVE]}∖>Ψ <+> primproph.OBSERVE |> {{ Φ }} -∗
+    EWP primproph_run main @ W <| Ψ |> {{ Φ }}.
+  Proof.
+    iIntros "Hmain".
+    ewp_lam. ewp_pures.
+    iApply (ewp_wupd ⊥).
+    iApply (wupd_ewp ⊥).
+    iDestruct (ewp_wupd_inv ⊥ with "Hmain") as "Hmain"; first world_solver.
+    iMod (wupd_ewp_inv ⊥ with "Hmain") as "Hmain"; [world_solver..|].
+    iModIntro.
+    iApply (ewp_deep_try_with with "Hmain").
+    iLöb as "IH".
+    rewrite !{2}deep_handler_unfold. iSplit.
+    - iIntros (y) "Hy". by ewp_pures.
+    - iIntros (args k).
+      rewrite !iEff_car_sum.
+      iIntros "[HΨ|HΨ]".
+      + rewrite iEff_car_filter.
+        iDestruct "HΨ" as "[(%tag & %x & [-> %Htagfresh]) HΨ]".
+        ewp_switch using solve_tag_neq. ewp_bind (do: _)%E.
+        iApply ewp_do.
+        iApply (monotonic_prot with "[-HΨ] HΨ").
+        iIntros (w) "HΦ'".
+        iApply ("HΦ'").
+        iNext.
+        by iApply "IH".
+      + rewrite primproph.OBSERVE_eq. iDestruct "HΨ" as (v vs) "(-> & Hproph & Hk)".
+        ewp_switch. ewp_pures.
+        ewp_bind (Observe _)%E.
+        iApply (ewp_observe with "Hproph").
+        iIntros "!>" (vs') "Hvs' !>".
+        ewp_pures.
+        iApply ("Hk" with "Hvs'").
+        by iApply "IH".
+  Qed.
+End verification.

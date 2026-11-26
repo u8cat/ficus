@@ -40,7 +40,7 @@ Section definition.
   Context `{hG : !diskES Σ}.
   Local Definition disk_pointsto_def (l: Z) dq (v: val) : iProp Σ :=
     l ↪[disk_name hG] {dq} v.
-  Local Definition disk_pointsto_aux : seal (disk_pointsto_def). by eexists. Qed.
+  Local Definition disk_pointsto_aux : seal (disk_pointsto_def). Proof. by eexists. Qed.
   Definition disk_pointsto := disk_pointsto_aux.(unseal).
   Local Definition disk_pointsto_unseal : disk_pointsto = disk_pointsto_def :=
     disk_pointsto_aux.(seal_eq).

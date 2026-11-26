@@ -82,14 +82,14 @@ Proof.
   { set_solver. }
   rewrite (right_id ⊥ _ (InvEn ⊤)).
 
-  iApply (ewp_world_alloc_r (W_CONC_CTX (spec:=spec _) _ ⊥ _) with "[Hctx]").
-  { rewrite /W_CONC_CTX right_id. iFrame. }
+  iApply (ewp_world_alloc_r (W_CONC_CTX (spec:=spec _) _ ⊥ _ <+> ⊥)%iworld with "[Hctx]").
+  { rewrite /W_CONC_CTX !right_id. iFrame. }
   iApply ATOM_elim.
   sp_pures.
   iApply conc_run_spec; [set_solver|].
 
   (** * extract refinement *)
-  set (W_conc := W_SPEC_CTX (spec:=(spec (close_off e'))) γc ⊥ Ψₐ').
+  set (W_conc := W_CONC_CTX (spec:=(spec (close_off e'))) γc ⊥ Ψₐ').
   set (Hspec := (spec_ra_spec_gen (close_off e'))).
   set (Hreloc_ref := Build_reloc_refGS Σ _ _ _ γc _ _ Hspec _).
   iPoseProof (Hlog Hreloc_ref []) as "Hrel".
@@ -103,7 +103,7 @@ Proof.
   iApply (ewp_wand with "Hrel").
   iIntros (?) "(% & Hs & Hτ)".
   iMod (spec_thread_main_terminate with "Hs") as "Hs".
-  rewrite -{2}(right_id ⊥ _ (InvEn ⊤)).
+  rewrite !(right_id ⊥ (<+>)%iworld).
   iModIntro.
   iExists _.
   iApply wupd_world_intro_discard; [world_solver|].

@@ -15,7 +15,7 @@ From ficus.language.effects Require Import disk.
 
 Local Existing Instance disk_inG.
 
-(* [size] is the size of disk in #blocks, where 1 block = 4096 bytes *)
+(* [size] is the size of the disk in #blocks, where 1 block = 4096 bytes *)
 Definition init_disk (size: Z): val :=
   (fix f (size: nat) :=
     match size with

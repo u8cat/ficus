@@ -194,7 +194,7 @@ Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ E <| Ψ1 ; Ψ1' | > ':' A" :=
    A at level 200,
     format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  '@'  ⟨ W ⟩  E  <|  Ψ1 ;  Ψ1'  | >   :  A ']'").
 
-Notation "'REL' e1 '<<' e2 '@'  ⟨ W ⟩  <| Ψ1 ; Ψ1' | > ':' A" :=
+Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ <| Ψ1 ; Ψ1' | > ':' A" :=
   (refines ⊤ e1%E e2%E W%iworld Ψ1%ieff Ψ1'%ieff A%lrel)
   (at level 100, e1, e2 at next level,
    A at level 200,
@@ -206,7 +206,7 @@ Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ E ':' A" :=
    A at level 200,
    format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  '@'  ⟨ W ⟩  E  :  A ']'").
 
-Notation "'REL' e1 '<<' e2 '@'  ⟨ W ⟩  ':' A" :=
+Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ ':' A" :=
   (refines ⊤ e1%E e2%E W%iworld ⊥ ⊥ (A)%lrel)
   (at level 100, e1, e2 at next level,
    A at level 200,

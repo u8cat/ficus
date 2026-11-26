@@ -108,9 +108,9 @@ Section semtypes.
 
   Definition refines_def (E : coPset) (e e' : expr) (W : iWorld Σ) (A : lrel Σ) : iProp Σ :=
     (∀ K `(NeutralEctx K) ts,
-        spec_node_prot ts (fill K e') (W_DISTR_CTX W) (SPEC_DISTR (is_main ts)) -∗
-        EWP e @ InvEn E <+> W_DISTR_CTX W <| DISTR (InvEn ⊤<+>W_DISTR_CTX W) (is_main ts) |>
-        {{ v, ∃ v', spec_node_prot ts (fill K (of_val v')) (W_DISTR_CTX W) (SPEC_DISTR (is_main ts)) ∗ A v v' }})%I.
+        spec_node_prot ts (fill K e') (W_DISTR_CTX ⊥) (SPEC_DISTR (is_main ts)) -∗
+        EWP e @ InvEn E <+> W_DISTR_CTX ⊥ <+> W <| DISTR (InvEn ⊤ <+> W_DISTR_CTX ⊥ <+> W) (is_main ts) |>
+        {{ v, ∃ v', spec_node_prot ts (fill K (of_val v')) (W_DISTR_CTX ⊥) (SPEC_DISTR (is_main ts)) ∗ A v v' }})%I.
 
   Definition refines_aux : seal refines_def. Proof. by eexists. Qed.
   Definition refines := unseal refines_aux.
@@ -121,10 +121,8 @@ Section semtypes.
     Proper (dist n ==> dist n ==> dist n) (refines E e1 e2).
   Proof.
     rewrite refines_eq /refines_def. intros ??? ???.
-    rewrite /W_DISTR_CTX.
     do 7 f_equiv.
-    - solve_proper.
-    - apply ewp_ne; solve_proper.
+    apply ewp_ne; solve_proper.
   Qed.
 
   Global Instance refines_proper E e1 e2 :
@@ -181,7 +179,7 @@ Section semtypes.
   Qed.
 
   Definition lrel_addr_inv_def := fixpoint lrel_addr_inv_pre.
-  Local Definition lrel_addr_inv_aux : seal lrel_addr_inv_def. by eexists. Qed.
+  Local Definition lrel_addr_inv_aux : seal lrel_addr_inv_def. Proof. by eexists. Qed.
   Definition lrel_addr_inv := lrel_addr_inv_aux.(unseal).
   Definition lrel_addr_inv_eq : lrel_addr_inv = lrel_addr_inv_def := lrel_addr_inv_aux.(seal_eq).
 
@@ -244,7 +242,7 @@ Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ E ':' A" :=
    A at level 200,
    format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  '@'  ⟨ W ⟩  E  :  A ']'").
 
-Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩  ':' A" :=
+Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ ':' A" :=
   (refines ⊤ e1%E e2%E W%iworld A%lrel)
   (at level 100, e1, e2 at next level,
    A at level 200,

@@ -13,14 +13,14 @@ dev-repo: "git+https://github.com/u8cat/ficus.git"
 version: "dev"
 license: "LGPL-3.0-or-later"
 
-build: ["dune" "build" "--profile" "dev" "rocq-ficus.install"]
+build: ["dune" "build" "-p" name "-j" jobs]
 install: ["dune" "install" "rocq-ficus"]
 remove: [ "sh" "-c" "rm -rf '%{lib}%/coq/user-contrib/ficus'" ]
 
 depends: [
-  "rocq-core" { (= "9.1.0") }
+  "rocq-core" { (>= "9.0" & < "9.4~") }
   "rocq-stdlib"
   "rocq-iris" { (= "4.5.0") }
   "rocq-stdpp" { (= "1.13.0") }
-  "coq-autosubst" { (= "dev") }
+  "coq-autosubst" { (= "1.10") }
 ]

@@ -70,7 +70,7 @@ Section spec_node.
 
   Definition spec_node_loop_def e :=
     bi_least_fixpoint (spec_node_loop_pre e).
-  Definition spec_node_loop_aux : seal spec_node_loop_def. by eexists. Qed.
+  Definition spec_node_loop_aux : seal spec_node_loop_def. Proof. by eexists. Qed.
   Definition spec_node_loop := spec_node_loop_aux.(unseal).
   Lemma spec_node_loop_eq : spec_node_loop = spec_node_loop_def.
   Proof. by apply spec_node_loop_aux.(seal_eq). Qed.
@@ -135,27 +135,25 @@ Section spec_distr_ctx.
         val_multiset_auth γ tpool ∗
         spec_prot (fill [AppRCtx distr_run.go] w) W (SEND<+>RECV_none<+>RECV_some)).
 
-  Definition W_SPEC_CTX γ W : iWorld Σ :=
-    IWorld (spec_distr_ctx γ W)%I.
   Definition W_DISTR_CTX γ W : iWorld Σ :=
-    W_SPEC_CTX γ W <+> W.
+    IWorld (spec_distr_ctx γ W)%I.
 
   Lemma wupd_spec_ctx_acc γ W P :
-    (spec_distr_ctx γ W =⟨W⟩=∗ spec_distr_ctx γ W ∗ P) ⊢ |=⟨W_DISTR_CTX γ W⟩=> P.
+    (spec_distr_ctx γ W =⟨⊥⟩=∗ spec_distr_ctx γ W ∗ P) ⊢ |=⟨W_DISTR_CTX γ W⟩=> P.
   Proof.
-    iIntros "H /=".
-    iApply wupd_world_frame_l.
+    iIntros "H".
+    rewrite -(right_id ⊥ (<+>)%iworld (W_DISTR_CTX γ W)) -wupd_world_frame_l.
     iIntros "Hctx".
     iApply ("H" with "Hctx").
   Qed.
 
-  #[global] Instance W_SPEC_CTX_proper :
-    Proper ((=) ==> (≡) ==> (≡)) W_SPEC_CTX.
-  Proof. rewrite /W_SPEC_CTX /spec_distr_ctx. solve_proper. Qed.
+  #[global] Instance W_DISTR_CTX_proper :
+    Proper ((=) ==> (≡) ==> (≡)) W_DISTR_CTX.
+  Proof. rewrite /W_DISTR_CTX /spec_distr_ctx. solve_proper. Qed.
 
-  #[global] Instance W_SPEC_CTX_ne n :
-    Proper (dist n ==> dist n ==> dist n) W_SPEC_CTX.
-  Proof. rewrite /W_SPEC_CTX /spec_distr_ctx. solve_proper. Qed.
+  #[global] Instance W_DISTR_CTX_ne n :
+    Proper (dist n ==> dist n ==> dist n) W_DISTR_CTX.
+  Proof. rewrite /W_DISTR_CTX /spec_distr_ctx. solve_proper. Qed.
 
   Lemma spec_distr_ctx_mono γ W W' :
     (W ⊑ W')%iworld → spec_distr_ctx γ W -∗ spec_distr_ctx γ W'.
@@ -249,9 +247,9 @@ Section spec_distr.
 
   (* We must make sure the [EFF_RECV] part of the protocol is exactly (RECV_none<+>RECV_some)
      because the postcondition of [EFF_RECV] must be trivially true. *)
-  Lemma spec_node_to_prot γ ts e W :
+  Lemma spec_node_to_prot γ ts e :
     spec_node γ ts e -∗
-    spec_node_prot γ ts e (W_DISTR_CTX γ W) (SPEC_DISTR γ (is_main ts)).
+    spec_node_prot γ ts e (W_DISTR_CTX γ ⊥) (SPEC_DISTR γ (is_main ts)).
   Proof.
     iIntros "Ht". iExists []. iFrame.
     iEval (rewrite spec_handler_ctx_eq /spec_handler_ctx_def).
@@ -304,9 +302,9 @@ Section spec_distr.
       iRevert "Htp Hs HΨ".
       iApply (spec_node_loop_ind (λ x,
         val_multiset_auth γ _ -∗
-        spec_prot (fill CTX x) W _ -∗
+        spec_prot (fill CTX x) ⊥ _ -∗
         iEff_car _ _ _
-        =⟨W⟩=∗ _)%I
+        =⟨⊥⟩=∗ _)%I
       with "[] Hvs").
       (* subst K. *)
       iIntros "!#" (e₀) "Hvs Htp Hs HΨ".
@@ -316,7 +314,7 @@ Section spec_distr.
         iEval (rewrite -fill_app) in "Hs".
         iMod ("Hvs" with "Hs") as (ctx from to msg M) "(Hs & #Hto & #HinM & [IH _])".
         iEval (rewrite fill_app) in "Hs".
-        iAssert (spec_prot _ W _) with "[$Hhandler $Hs]" as "Hs".
+        iAssert (spec_prot _ ⊥ _) with "[$Hhandler $Hs]" as "Hs".
         clear h'.
         rewrite /Recv.
         iMod (step_trywith [] with "Hs") as "Hs".
@@ -337,7 +335,7 @@ Section spec_distr.
         iEval (rewrite -fill_app) in "Hs".
         iMod ("Hvs" with "Hs") as (ctx to M) "(Hs & #Hto & [IH _])".
         iEval (rewrite fill_app) in "Hs".
-        iAssert (spec_prot _ W _) with "[$Hhandler $Hs]" as "Hs".
+        iAssert (spec_prot _ ⊥ _) with "[$Hhandler $Hs]" as "Hs".
         clear h'.
         rewrite /Recv.
         iMod (step_trywith [] with "Hs") as "Hs".
@@ -419,10 +417,10 @@ Section spec_distr.
           iSplitR; [auto|]. iApply "Hcnt". done.
   Qed.
 
-  Lemma spec_prot_distr_run (main : val) W W' :
-    spec_prot (distr_run main) W (SEND <+> RECV_none<+>RECV_some) =⟨W⟩=∗
-    ∃ γ, spec_distr_ctx γ W ∗
-         spec_node_prot γ IsMain (main #()) (W_DISTR_CTX γ W') (SPEC_DISTR γ true).
+  Lemma spec_prot_distr_run (main : val) :
+    spec_prot (distr_run main) ⊥ (SEND <+> RECV_none<+>RECV_some) =⟨⊥⟩=∗
+    ∃ γ, spec_distr_ctx γ ⊥ ∗
+         spec_node_prot γ IsMain (main #()) (W_DISTR_CTX γ ⊥) (SPEC_DISTR γ true).
   Proof.
     iIntros "Hs".
     rewrite /distr_run.
@@ -440,18 +438,16 @@ Section spec_distr.
     iApply spec_node_loop_refl.
   Qed.
 
-   Lemma spec_node_main_terminate (v : val) γ Ψ' W :
-    spec_node_prot γ IsMain v (W_DISTR_CTX γ W) Ψ' =⟨W_DISTR_CTX γ W, ⊥⟩=∗ spec v.
+   Lemma spec_node_main_terminate (v : val) γ Ψ' :
+    spec_node_prot γ IsMain v (W_DISTR_CTX γ ⊥) Ψ' =⟨W_DISTR_CTX γ ⊥, ⊥⟩=∗ spec v.
   Proof.
     iIntros "(%h' & Ht & Hh')".
     iEval (rewrite spec_handler_ctx_unfold) in "Hh'".
     iDestruct "Hh'" as "[Hh' _]".
     iMod ("Hh'" with "Ht") as (k res) "[Hfrag Hvs]".
-    rewrite /W_DISTR_CTX /=.
-    iApply wupd_world_frame_l_pre.
+    rewrite -(right_id ⊥ (<+>)%iworld (W_DISTR_CTX γ ⊥)) -wupd_world_frame_l_pre /=.
     iIntros "(%tp & %w & % & Htp & Hs)".
     iDestruct (val_multiset_elem_of with "Htp Hfrag") as %?.
-    iMod (spec_prot_elim_world with "Hs") as "Hs".
     iEval (rewrite /distr_run.go /=) in "Hs".
     sp_pures.
     sp_bind (pop _).
@@ -537,11 +533,11 @@ Section spec_distr.
     by iMod ("Hh" $! v with "Hs") as "$".
   Qed.
 
-  Lemma spec_node_prot_start_node_gen ts W' W k e `{NeutralEctx k} `{!TCEffLe (SPEC_START_NODE γ (is_main ts)) Ψ} :
+  Lemma spec_node_prot_start_node_gen ts W k e `{NeutralEctx k} `{!TCEffLe (SPEC_START_NODE γ (is_main ts)) Ψ} :
     spec_node_prot γ ts (fill k (StartNode e)) W Ψ =⟨W⟩=∗
     spec_node_prot γ ts (fill k #()) W Ψ ∗
     if is_main ts then
-      spec_node_prot γ IsChild e (W_DISTR_CTX γ W') (SPEC_DISTR γ false)
+      spec_node_prot γ IsChild e (W_DISTR_CTX γ ⊥) (SPEC_DISTR γ false)
     else emp.
   Proof.
     iIntros "Ht".
@@ -559,17 +555,17 @@ Section spec_distr.
     - done.
   Qed.
 
-  Lemma spec_node_prot_start_node W' W k e `{NeutralEctx k} `{!TCEffLe (SPEC_START_NODE γ true) Ψ} :
+  Lemma spec_node_prot_start_node W k e `{NeutralEctx k} `{!TCEffLe (SPEC_START_NODE γ true) Ψ} :
     spec_node_prot γ IsMain (fill k (StartNode e)) W Ψ =⟨W⟩=∗
     spec_node_prot γ IsMain (fill k #()) W Ψ ∗
-    spec_node_prot γ IsChild e (W_DISTR_CTX γ W') (SPEC_DISTR γ false).
+    spec_node_prot γ IsChild e (W_DISTR_CTX γ ⊥) (SPEC_DISTR γ false).
   Proof. by apply (spec_node_prot_start_node_gen IsMain). Qed.
 
   Lemma spec_node_prot_start_node_dummy W k e `{NeutralEctx k} `{!TCEffLe (SPEC_START_NODE γ false) Ψ} :
     spec_node_prot γ IsChild (fill k (StartNode e)) W Ψ =⟨W⟩=∗
     spec_node_prot γ IsChild (fill k #()) W Ψ.
   Proof.
-    pose proof (spec_node_prot_start_node_gen IsChild ⊥) as Hstart_node.
+    pose proof (spec_node_prot_start_node_gen IsChild) as Hstart_node.
     simpl in Hstart_node. setoid_rewrite (right_id emp%I (∗)%I) in Hstart_node.
     by apply Hstart_node.
   Qed.

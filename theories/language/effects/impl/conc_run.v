@@ -32,7 +32,7 @@ Local Definition go : val := rec: "go" "ts" :=
   | return λ: "res",
     if: "tstate" = #IsTermMain then (* the main terminates for the second time *)
       "res"
-    else (* push a thread back to threadpool even if it has terminated *)
+    else (* push a thread back to the threadpool even if it has terminated *)
       "go" (push "ts" ((λ: <>, "res"), #(), -"tstate"))
   end.
 

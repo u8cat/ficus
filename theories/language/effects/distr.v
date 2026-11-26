@@ -43,7 +43,7 @@ Proof.
 Qed.
 
 Definition DISTR_def : iWorld Σ → bool → iEff Σ := fixpoint DISTR_pre.
-Definition DISTR_aux : seal DISTR_def. by eexists. Qed.
+Definition DISTR_aux : seal DISTR_def. Proof. by eexists. Qed.
 Definition DISTR := DISTR_aux.(unseal).
 Lemma DISTR_unfold W is_sys : DISTR W is_sys ≡ DISTR_pre DISTR W is_sys.
 Proof. rewrite (DISTR_aux.(seal_eq) : DISTR = DISTR_def) /DISTR_def. apply (fixpoint_unfold DISTR_pre). Qed.

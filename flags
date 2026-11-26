@@ -1,6 +1,12 @@
 -w
 -redundant-canonical-projection
 -w
--notation-incompatible-prefix
+-notation-for-abbreviation
 -w
--notation-both-format-and-spaces
+-implicit-create-rewrite-hint-db
+-w
+-closed-notation-not-level-0
+-w
+-rewrite-rw
+-w
+-clear-no-such-hyp

@@ -94,13 +94,13 @@ Section definition.
 
   Local Definition cbrw_def (i : positive) (N : namespace) (dq : dfrac) (P R : iProp Σ) : iProp Σ :=
     ∃ (P' R' : iProp Σ), ⌜i ∈ (↑N:coPset)⌝ ∗ □ ▷(P'∗-∗P) ∗ □ ▷(R'∗-∗R) ∗ ownCI i dq P' R'.
-  Local Definition cbrw_aux : seal cbrw_def. by eexists. Qed.
+  Local Definition cbrw_aux : seal cbrw_def. Proof. by eexists. Qed.
   Definition cbrw_dq := cbrw_aux.(unseal).
   Local Definition cbrw_unseal : cbrw_dq = cbrw_def := cbrw_aux.(seal_eq).
 
   Local Definition crash_cond_def (ι : positive) (R : iProp Σ) : iProp Σ :=
     ∃ R' : iProp Σ, □▷(R'∗-∗R) ∗ ownOB ι R'.
-  Local Definition crash_cond_aux : seal crash_cond_def. by eexists. Qed.
+  Local Definition crash_cond_aux : seal crash_cond_def. Proof. by eexists. Qed.
   Definition crash_cond := crash_cond_aux.(unseal).
   Local Definition crash_cond_unseal : crash_cond = crash_cond_def := crash_cond_aux.(seal_eq).
 
@@ -359,7 +359,7 @@ Section world.
   Qed.
 
   Lemma ownCI_rename i φ P R :
-    (∀ E : gset positive, ∃ j, j ∉ E ∧ φ j) →
+    (∀ E : gset positive, ∃ j, (j ∉ E) ∧ φ j) →
     iWorld_car W_CBRW ∗ ownCI i (DfracOwn 1) P R ∗ ownE {[i]} ==∗
     ∃ j, ⌜φ j⌝ ∗ iWorld_car W_CBRW ∗ ownCI j (DfracOwn 1) P R ∗ ownE {[i]}.
   Proof.
@@ -404,7 +404,7 @@ Section world.
   Qed.
 
   Lemma ownCI_split i φ P1 P2 R1 R2 :
-    (∀ E : gset positive, ∃ j, j ∉ E ∧ φ j) →
+    (∀ E : gset positive, ∃ j, (j ∉ E) ∧ φ j) →
     □ (▷ P1 -∗ ▷ R1) -∗ □ (▷ P2 -∗ ▷ R2) -∗
     iWorld_car W_CBRW ∗ ownCI i (DfracOwn 1) (P1∗P2) (R1∗R2) ∗ ownE {[i]} ==∗
     iWorld_car W_CBRW ∗ ownE {[i]} ∗
@@ -504,7 +504,7 @@ Section world.
   Qed.
 
   Lemma ownCI_alloc φ ι P QR Q R :
-    (∀ E : gset positive, ∃ i, i ∉ E ∧ φ i) →
+    (∀ E : gset positive, ∃ i, (i ∉ E) ∧ φ i) →
     ▷ (QR ∗-∗ Q ∗ R) -∗
     iWorld_car W_CBRW ∗ ▷ P ∗ □(▷P -∗ ▷ R) ∗ ownOB ι (QR) ==∗
     ∃ i, ⌜φ i⌝ ∗ iWorld_car W_CBRW ∗ ownCI i (DfracOwn 1) P R ∗ ownOB ι Q.
@@ -545,7 +545,7 @@ Section world.
   Qed.
 
   Lemma ownCI_alloc_open φ ι P QR Q R :
-    (∀ E : gset positive, ∃ i, i ∉ E ∧ φ i) →
+    (∀ E : gset positive, ∃ i, (i ∉ E) ∧ φ i) →
     ▷ (QR ∗-∗ Q ∗ R) -∗
     iWorld_car W_CBRW ∗ □(▷P -∗ ▷ R) ∗ ownOB ι (QR) ==∗
     ∃ i, ⌜φ i⌝ ∗ (ownE {[i]} -∗ iWorld_car W_CBRW) ∗ ownCI i (DfracOwn 1) P R ∗ ownD {[i]} ∗ ownOB ι Q.
@@ -949,7 +949,7 @@ Section inv.
     iSplitR; auto.
   Qed.
 
-  Lemma fresh_inv_name (E : gset positive) N : ∃ i, i ∉ E ∧ i ∈ (↑N:coPset).
+  Lemma fresh_inv_name (E : gset positive) N : ∃ i, (i ∉ E) ∧ i ∈ (↑N:coPset).
   Proof.
     exists (coPpick (↑ N ∖ gset_to_coPset E)).
     rewrite -elem_of_gset_to_coPset (comm and) -elem_of_difference.

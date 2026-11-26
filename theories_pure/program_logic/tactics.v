@@ -136,7 +136,7 @@ Ltac reshape_expr_greatest e tac :=
 
 (* This class is a switch on whether [ewp_pure_core] unfolds function definitions. *)
 Class UnfoldFunctionDefinition := { }.
-Local Definition UnfoldFunctionDefinition_instance : UnfoldFunctionDefinition. done. Defined.
+Local Definition UnfoldFunctionDefinition_instance : UnfoldFunctionDefinition. Proof. done. Defined.
 
 Ltac ewp_pure_core lemma e :=
   lazymatch e with

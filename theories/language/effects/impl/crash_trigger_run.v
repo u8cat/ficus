@@ -13,6 +13,7 @@ From ficus.language Require Import pick.
 From ficus.language.effects Require Export crash dura.
 
 Definition crash_trigger_run: val := λ: "main",
+  if: Pick then Crash #() else
   deep-try: "main" #() with
     effect λ: "args" "k",
       let: "r" := do: "args" in
@@ -27,13 +28,21 @@ Section v.
   Context `{!heapGS Σ, !cbrwEpreS Σ}.
 
   Lemma crash_trigger_run_spec (R : iProp Σ) (main: val) W Ψ Φ `{!TCEffLe (CRASH R) Ψ} :
-    (∀ (_: cbrwES Σ), EWP main #() @ CBrwEn ⊤ R <| DURA W Ψ |> {{ Φ }}) -∗
+    (∀ (_: cbrwES Σ), R ∧ EWP main #() @ CBrwEn ⊤ R <| DURA W Ψ |> {{ Φ }}) -∗
     EWP crash_trigger_run main <| Ψ |> {{ v, Φ v }}.
   Proof.
     protocol_parameter Ψ.
     iIntros "Hmain".
     iMod (CBrwEn_alloc 1 R) as (HcbrwES) "(W & Hownset & Hactivated● & Hr◯)".
-    ewp_lam. ewp_pures.
+    iSpecialize ("Hmain" $! HcbrwES).
+    ewp_lam.
+    ewp_apply ewp_pick as ([|]) "!>".
+    { (* crash at the beginning *)
+      ewp_pures.
+      iDestruct "Hmain" as "[HR _]".
+      by ewp_apply ewp_crash. }
+    ewp_pures.
+    iDestruct "Hmain" as "[_ Hmain]".
     iDestruct (ewp_wupd_inv ⊥ with "Hmain") as "Hmain"; first world_solver.
     iDestruct (wupd_ewp_inv ⊥ with "Hmain") as "Hmain"; [world_solver..|].
     iMod "W" as "_". iMod "Hmain".
@@ -53,8 +62,7 @@ Section v.
       iIntros (w) "HΦ'".
       iMod "HΦ'".
       ewp_pures.
-      ewp_apply ewp_pick as (b) "!>".
-      destruct b.
+      ewp_apply ewp_pick as ([|]) "!>".
       + (* crashes after effect *)
         iDestruct "HΦ'" as "[HRc _]".
         rewrite /CBrwEn.

@@ -27,7 +27,7 @@ Section proof.
 Context `{!heapGS Σ, !stateE Σ, (*!prophEpreS Σ,*) !netEpreS Σ, !invEpreS Σ}.
 Implicit Types Φ: val → iProp Σ.
 
-Theorem distr_purelang Φ (main : val):
+Theorem distr_purelang_adequacy Φ (main : val):
   (∀ `((*!prophES Σ,*) !netES Σ, !invES Σ),
     ∀ W `(!inW W W_INV) (*Ψ `(!prophEC Ψ)*),
     (([∗ list] a ∈ addrs, a n↦ ∅) -∗ EWP main #() @ InvEn ⊤ <| DISTR (InvEn ⊤) true |> {{Φ}})) -∗

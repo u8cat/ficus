@@ -20,9 +20,13 @@ Definition adisk_run: val := λ: "main",
       let: "eff" := Fst "args" in
       let: "val" := Snd "args" in
       if: "eff" = #EFF_ADISK_LOAD then
-        "k" (adisk_load_impl "val")
+        let: "r" := adisk_load_impl "val" in
+        adisk_partial_barrier_impl #();;
+        "k" "r"
       else if: "eff" = #EFF_ADISK_STORE then
-        "k" (adisk_store_impl "val".(Fst) "val".(Snd))
+        let: "r" := adisk_store_impl "val".(Fst) "val".(Snd) in
+        adisk_partial_barrier_impl #();;
+        "k" "r"
       else if: "eff" = #EFF_ADISK_BARRIER then
         "k" (adisk_barrier_impl "val")
       else "k" (do: "args")
@@ -72,11 +76,17 @@ Section verification.
       + rewrite ADISK_LOAD_eq. iDestruct "HΨ" as "(%l & %q & %xc & %x & (->&Hl&Hk))".
         ewp_switch.
         ewp_apply (adisk_load_impl_spec with "[$] [$]") as "Hinv Hl".
+        ewp_pures.
+        ewp_apply (adisk_partial_barrier_impl_spec with "Hinv") as "Hinv".
+        ewp_pures.
         iApply ("Hk" with "[$]").
         iApply "IH". iFrame.
       + rewrite ADISK_STORE_eq. iDestruct "HΨ" as "(%l & %xc & %x & %y & (->&Hl&Hk))".
         ewp_switch.
         ewp_apply (adisk_store_impl_spec with "[$] [$]") as "Hinv Hl".
+        ewp_pures.
+        ewp_apply (adisk_partial_barrier_impl_spec with "Hinv") as "Hinv".
+        ewp_pures.
         iApply ("Hk" with "[$]").
         iApply "IH". iFrame.
       + rewrite ADISK_BARRIER_eq. iDestruct "HΨ" as "(%ls & (->&Hls&Hk))".
@@ -127,11 +137,17 @@ Section verification.
       + rewrite ADISK_LOAD_eq. iDestruct "HΨ" as "(%l & %q & %xc & %x & (->&Hl&Hk))".
         ewp_switch.
         ewp_apply (adisk_load_impl_spec with "[$] [$]") as "Hinv Hl".
+        ewp_pures.
+        ewp_apply (adisk_partial_barrier_impl_spec with "Hinv") as "Hinv".
+        ewp_pures.
         iApply ("Hk" with "[$]").
         iApply "IH". iFrame.
       + rewrite ADISK_STORE_eq. iDestruct "HΨ" as "(%l & %xc & %x & %y & (->&Hl&Hk))".
         ewp_switch.
         ewp_apply (adisk_store_impl_spec with "[$] [$]") as "Hinv Hl".
+        ewp_pures.
+        ewp_apply (adisk_partial_barrier_impl_spec with "Hinv") as "Hinv".
+        ewp_pures.
         iApply ("Hk" with "[$]").
         iApply "IH". iFrame.
       + rewrite ADISK_BARRIER_eq. iDestruct "HΨ" as "(%ls & (->&Hls&Hk))".

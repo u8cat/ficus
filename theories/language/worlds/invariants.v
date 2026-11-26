@@ -198,7 +198,7 @@ Section world.
   Qed.
 
   Lemma ownI_alloc φ P :
-    (∀ E : gset positive, ∃ i, i ∉ E ∧ φ i) →
+    (∀ E : gset positive, ∃ i, (i ∉ E) ∧ φ i) →
     iWorld_car W_INV ∗ ▷ P ==∗ ∃ i, ⌜φ i⌝ ∗ iWorld_car W_INV ∗ ownI i P.
   Proof.
     iIntros (Hfresh) "[Hw HP]". rewrite /W_INV -lock /=.
@@ -218,7 +218,7 @@ Section world.
   Qed.
 
   Lemma ownI_alloc_open φ P :
-    (∀ E : gset positive, ∃ i, i ∉ E ∧ φ i) →
+    (∀ E : gset positive, ∃ i, (i ∉ E) ∧ φ i) →
     iWorld_car W_INV ==∗ ∃ i, ⌜φ i⌝ ∗ (ownE {[i]} -∗ iWorld_car W_INV) ∗ ownI i P ∗ ownD {[i]}.
   Proof.
     iIntros (Hfresh) "Hw". rewrite /W_INV -lock /=. iDestruct "Hw" as (I) "[Hw HI]".
@@ -283,7 +283,7 @@ Section inv.
     iIntros "HP [Hw $] !> !>". iApply (ownI_close _ P). by iFrame.
   Qed.
 
-  Lemma fresh_inv_name (E : gset positive) N : ∃ i, i ∉ E ∧ i ∈ (↑N:coPset).
+  Lemma fresh_inv_name (E : gset positive) N : ∃ i, (i ∉ E) ∧ i ∈ (↑N:coPset).
   Proof.
     exists (coPpick (↑ N ∖ gset_to_coPset E)).
     rewrite -elem_of_gset_to_coPset (comm and) -elem_of_difference.

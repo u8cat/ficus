@@ -347,7 +347,7 @@ Section reasoning_rules.
 
   Lemma ewp_step_wupd {W1} W2 W3 {W4 e} P Ψ Φ :
     TCEq (to_val e) None → TCEq (to_eff e) None →
-    (|=⟨W1,W2⟩=> ▷ |=⟨W3,W4⟩=> P) -∗
+    (|=⟨W1,W2⟩=> ▷ (|=⟨W3,W4⟩=> P)) -∗
     EWP e @ W2,W3 <| Ψ |> {{ v, P =⟨W4⟩=∗ Φ v }} -∗
     EWP e @ W1,W4 <| Ψ |> {{ Φ }}.
   Proof.
@@ -388,7 +388,7 @@ Section reasoning_rules.
 
   Lemma ewp_frame_step_l {W1} W2 W3 W4 e Ψ Φ R :
     TCEq (to_val e) None → TCEq (to_eff e) None →
-    (|=⟨W1,W2⟩=> ▷ |=⟨W3,W4⟩=> R) ∗ EWP e @ W2,W3 <| Ψ |> {{ Φ }} ⊢
+    (|=⟨W1,W2⟩=> ▷ (|=⟨W3,W4⟩=> R)) ∗ EWP e @ W2,W3 <| Ψ |> {{ Φ }} ⊢
     EWP e @ W1,W4 <| Ψ |> {{ v, R ∗ Φ v }}.
   Proof.
     iIntros (??) "[Hu Hwp]". iApply (ewp_step_wupd with "Hu").
@@ -396,7 +396,7 @@ Section reasoning_rules.
   Qed.
   Lemma ewp_frame_step_r {W1} W2 W3 W4 e Ψ Φ R :
     TCEq (to_val e) None → TCEq (to_eff e) None →
-    EWP e @ W2,W3 <| Ψ |> {{ Φ }} ∗ (|=⟨W1,W2⟩=> ▷ |=⟨W3,W4⟩=> R) ⊢
+    EWP e @ W2,W3 <| Ψ |> {{ Φ }} ∗ (|=⟨W1,W2⟩=> ▷ (|=⟨W3,W4⟩=> R)) ⊢
     EWP e @ W1,W4 <| Ψ |> {{ v, Φ v ∗ R }}.
   Proof.
     iIntros (??) "[Hwp Hu]". iApply (ewp_step_wupd with "Hu").

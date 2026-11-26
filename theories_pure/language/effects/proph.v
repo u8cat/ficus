@@ -42,7 +42,7 @@ Section definition.
   Context `{hG : !prophES Σ}.
   Local Definition proph_def (l: Z) (vs: list (val*val)) : iProp Σ :=
     l ↪[proph_name hG] {DfracOwn 1} vs.
-  Local Definition proph_aux : seal (proph_def). by eexists. Qed.
+  Local Definition proph_aux : seal (proph_def). Proof. by eexists. Qed.
   Definition proph := proph_aux.(unseal).
   Local Definition proph_unseal : proph = proph_def :=
     proph_aux.(seal_eq).

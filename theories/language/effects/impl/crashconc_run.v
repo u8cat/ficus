@@ -34,7 +34,7 @@ Local Definition go : val := rec: "go" "ts" :=
   | return λ: "res",
     if: "tstate" = #IsTermMain then (* the main terminates for the second time *)
       "res"
-    else (* push a thread back to threadpool even if it has terminated *)
+    else (* push a thread back to the threadpool even if it has terminated *)
       "go" (push "ts" ((λ: <>, "res"), #(), -"tstate"))
   end.
 
@@ -156,12 +156,14 @@ Section verification.
     rewrite -assoc //.
   Qed.
 
-  Local Lemma go_spec (ts: val) W Ψ Φ `{!TCEffLe (CRASH R) Ψ,!tagged_iEff Ψ T} :
+  Local Lemma go_spec (ts: val) W Ψ Φ R Rw Rcr `{!TCEffLe (CRASH Rcr) Ψ,!tagged_iEff Ψ T} :
     EFF_FORK ∉ T →
+    (R ∗ Rw ⊢ Rcr) →
+    □ (|=⟨W,⊥⟩=> Rw) -∗
     threadpoolInv R W Φ Ψ ts -∗ EWP go ts @ W <| ATOM W Ψ |> {{Φ}}.
   Proof.
     protocol_parameter Ψ.
-    iIntros (HninT) "Inv". iLöb as "IH" forall (ts).
+    iIntros (HninT HRRw) "#HW Inv". iLöb as "IH" forall (ts).
     ewp_rec.
     iDestruct "Inv" as "(Inv1 & HCrashEnpre & HownR & Inv2)".
     iDestruct "Inv1" as (ι_old) "[Hactivated● Hactivated◯]".
@@ -178,7 +180,14 @@ Section verification.
         iApply (big_sepM_mono with "HthreadInv").
         iIntros (ι t Hlookup) "Hthread".
         iDestruct "Hthread" as (? ? ? Rc) "(_ & $ & [$ _])". }
-      by ewp_apply ewp_crash. }
+      (* the rest of the crash condition is obtained by opening the world [W] *)
+      rewrite (right_id ⊥ _ W) /Crash. ewp_pures.
+      iApply ewp_do_wupd.
+      iMod "HW" as "HRw". iModIntro.
+      rewrite ATOM_eq.
+      iApply (TCEffLe_le (CRASH Rcr)).
+      iApply CRASH_eq. iSplit; first done.
+      iModIntro. iApply HRRw. iFrame. }
 
     ewp_apply (pop_spec ts (codom TS)) as (t ts') "[%HtinTS %His_bag']";
       first rewrite codom_empty_iff; [auto..|].
@@ -454,7 +463,7 @@ Section verification.
           iFrame. }
         iSplit.
         {
-          rewrite insert_insert_ne; last done.
+          rewrite (insert_insert_ne TS); last done.
           rewrite big_sepM_insert; last first.
           { rewrite lookup_insert_ne; last done.
             apply not_elem_of_dom_1. rewrite Hdom //. }
@@ -502,13 +511,15 @@ Section verification.
   Qed.
 End verification.
 
-Lemma crashconc_run_spec `{!heapGS Σ, !cbrwEpreS Σ} (main: val) W Ψ Φ `{!TCEffLe (CRASH R) Ψ,!tagged_iEff Ψ T} :
+Lemma crashconc_run_spec_gen `{!heapGS Σ, !cbrwEpreS Σ} (main: val) W Ψ Φ R Rw Rcr `{!TCEffLe (CRASH Rcr) Ψ,!tagged_iEff Ψ T} :
   EFF_FORK ∉ T →
+  (R ∗ Rw ⊢ Rcr) →
+    □ (|=⟨W,⊥⟩=> Rw) -∗
     (∀ (_: cbrwES Σ), R ∧ EWP main #() @ W<+>CBrwEn ⊤ R,⊥ <| CRASHCONC W Ψ |> {{ v, ∃ Rc, |=⟨⊥,W<+>CBrwEn ⊤ Rc⟩=> Rc ∧ Φ v}}) -∗
     EWP crashconc_run main @ W <| ATOM W Ψ |> {{Φ}}.
 Proof.
   protocol_parameter Ψ.
-  iIntros (HninT) "Hmain".
+  iIntros (HninT HRRw) "#HW Hmain".
   ewp_lam. ewp_pures.
   ewp_apply push_spec as (ts) "%His_bag"; first apply empty_bag_spec.
   rewrite right_id in His_bag.
@@ -522,7 +533,7 @@ Proof.
   rewrite -[W in (|=⟨_<+>CBrwEnpre ⊤,W⟩=> _)%I](right_id ⊥ (<+>)%iworld W).
   iApply wupd_world_frame_l_discard.
   iApply wupd_world_intro; first world_solver. iIntros "W".
-  iApply go_spec; first done.
+  iApply (go_spec with "HW"); [done|done|].
 
   iFrame "Hactivated● Hactivated◯ W Hr◯".
   iExists {[ 1%positive := (main, #(), #IsMain)%V ]}, {[ 1%positive := R]}.
@@ -537,4 +548,14 @@ Proof.
     exists 1%positive, (main, #(), #IsMain)%V.
     split; first done.
     by exists main, #(), IsMain.
+Qed.
+
+Lemma crashconc_run_spec `{!heapGS Σ, !cbrwEpreS Σ} (main: val) W Ψ Φ `{!TCEffLe (CRASH R) Ψ,!tagged_iEff Ψ T} :
+  EFF_FORK ∉ T →
+    (∀ (_: cbrwES Σ), R ∧ EWP main #() @ W<+>CBrwEn ⊤ R,⊥ <| CRASHCONC W Ψ |> {{ v, ∃ Rc, |=⟨⊥,W<+>CBrwEn ⊤ Rc⟩=> Rc ∧ Φ v}}) -∗
+    EWP crashconc_run main @ W <| ATOM W Ψ |> {{Φ}}.
+Proof.
+  iIntros (HninT) "Hmain".
+  iApply (crashconc_run_spec_gen _ _ _ _ R True%I R with "[] Hmain"); [done|by iIntros "[$ _]"|].
+  iIntros "!>". iApply wupd_world_intro_discard; [world_solver|done].
 Qed.

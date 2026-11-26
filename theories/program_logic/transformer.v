@@ -34,7 +34,7 @@ Global Instance TCEffLe_refl {Σ: gFunctors} (Ψ: iEff Σ) : TCEffLe Ψ Ψ | 0.
 Proof. rewrite /TCEffLe. iApply iEff_le_refl. Qed.
 
 (* When the goal is [Ψ1 <+> Ψ2 ⊑ Ψ3], it is always possible to prove it by showing
-  [Ψ1 ⊑ Ψ3] and [Ψ2 ⊑ Ψ3], therefore this instance does not lose information, and should
+  [Ψ1 ⊑ Ψ3] and [Ψ2 ⊑ Ψ3] therefore, this instance does not lose information, and should
   be tried next. *)
 Global Instance TCEffLe_conj {Σ: gFunctors} (e Ψ1 Ψ2 : iEff Σ) :
   TCEffLe Ψ1 e → TCEffLe Ψ2 e → TCEffLe (Ψ1 <+> Ψ2) e | 15.
@@ -48,7 +48,7 @@ Proof.
 Qed.
 
 (* The following two instances handle goal [Ψ1 ⊑ Ψ2 <+> Ψ3]. The cost of
-  [TCEffLe_sum_l] is lower because operator <+> is right-associated, thus
+  [TCEffLe_sum_l] is lower because operator <+> is right-associated, thus,
   for a goal of the form [e ⊑ Ψ1 <+> Ψ2 <+> Ψ3 <+> ... <+> Ψn], applying [TCEffLe_sum_l]
   will result in a goal with a singleton RHS, [e ⊑ Ψ1], which fails quicker. *)
 Global Instance TCEffLe_sum_l {Σ: gFunctors} (e1 e2 Ψ : iEff Σ) :
@@ -289,9 +289,9 @@ Section tests.
   Hypothesis lower0: ∀ Ψ, LowerProtocol (T0 Ψ) Ψ.
   Hypothesis lower12: ∀ Ψ, LowerProtocol (T1 Ψ) (T2 Ψ).
 
-  Goal TCEffLe (Ψ0<+>Ψ2<+>Ψ1) (Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2). apply _. Qed.
-  Goal TCEffLe (T3 (Ψ0<+>Ψ2<+>Ψ1)) (T3 ((Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2))). apply _. Qed.
-  Goal TCEffLe (Ψ3<+>Ψ4) (T0 ((Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2))). apply _. Qed.
-  Goal TCEffLe (T2 (Ψ0<+>Ψ4)) (T1 (T0 ((Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2)))). apply _. Qed.
+  Goal TCEffLe (Ψ0<+>Ψ2<+>Ψ1) (Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2). Proof. apply _. Qed.
+  Goal TCEffLe (T3 (Ψ0<+>Ψ2<+>Ψ1)) (T3 ((Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2))). Proof. apply _. Qed.
+  Goal TCEffLe (Ψ3<+>Ψ4) (T0 ((Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2))). Proof. apply _. Qed.
+  Goal TCEffLe (T2 (Ψ0<+>Ψ4)) (T1 (T0 ((Ψ4<+>Ψ0<+>Ψ3<+>Ψ1<+>Ψ2)))). Proof. apply _. Qed.
   (* Goal TCEffLe (T2 (Ψ2<+>Ψ3)) (T1 (T0 (Ψ1<+>Ψ2)) <+> T2 Ψ3). apply _. Qed. *)
 End tests.

@@ -99,9 +99,9 @@ Section semtypes.
 
   Definition refines_def (E : coPset) (e e' : expr) (W : iWorld Σ) (Ψ : iEff Σ) (Ψ' : iEff Σ) (A : lrel Σ) : iProp Σ :=
     (∀ K `(NeutralEctx K) ts,
-        spec_thread_prot ts (fill K e') (W_CONC_CTX W Ψ') (SPEC_CONC Ψ') -∗
-        EWP e @ (InvEn E <+> W_CONC_CTX W Ψ') <| CONC (InvEn ⊤<+>W_CONC_CTX W Ψ') Ψ |> {{ v,
-          ∃ v', spec_thread_prot ts (fill K (of_val v')) (W_CONC_CTX W Ψ') (SPEC_CONC Ψ') ∗ A v v'}})%I.
+        spec_thread_prot ts (fill K e') (W_CONC_CTX ⊥ Ψ') (SPEC_CONC Ψ') -∗
+        EWP e @ (InvEn E <+> W_CONC_CTX ⊥ Ψ' <+> W) <| CONC (InvEn ⊤ <+> W_CONC_CTX ⊥ Ψ' <+> W) Ψ |> {{ v,
+          ∃ v', spec_thread_prot ts (fill K (of_val v')) (W_CONC_CTX ⊥ Ψ') (SPEC_CONC Ψ') ∗ A v v'}})%I.
 
   Definition refines_aux : seal refines_def. Proof. by eexists. Qed.
   Definition refines := unseal refines_aux.
@@ -201,7 +201,7 @@ Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ E <| Ψ1 ; Ψ1' | > ':' A" :=
    A at level 200,
     format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  '@'  ⟨ W ⟩  E  <|  Ψ1 ;  Ψ1'  | >   :  A ']'").
 
-Notation "'REL' e1 '<<' e2 '@'  ⟨ W ⟩  <| Ψ1 ; Ψ1' | > ':' A" :=
+Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ <| Ψ1 ; Ψ1' | > ':' A" :=
   (refines ⊤ e1%E e2%E W%iworld Ψ1%ieff Ψ1'%ieff A%lrel)
   (at level 100, e1, e2 at next level,
    A at level 200,
@@ -213,7 +213,7 @@ Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ E ':' A" :=
    A at level 200,
    format "'[hv' 'REL'  e1  '/' '<<'  '/  ' e2  '@'  ⟨ W ⟩  E  :  A ']'").
 
-Notation "'REL' e1 '<<' e2 '@'  ⟨ W ⟩  ':' A" :=
+Notation "'REL' e1 '<<' e2 '@' ⟨ W ⟩ ':' A" :=
   (refines ⊤ e1%E e2%E W%iworld ⊥ ⊥ (A)%lrel)
   (at level 100, e1, e2 at next level,
    A at level 200,

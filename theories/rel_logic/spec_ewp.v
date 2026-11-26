@@ -57,7 +57,7 @@ Notation "'SEWP' e @ W {{ Φ } }" :=
   (sewp e%E W%iworld ⊥ Φ)
   (at level 20, e, Φ at level 200,
    format "'[' 'SEWP'  e  '/' '[          ' @  W  {{  Φ  } } ']' ']'") : bi_scope.
-Notation "'SEWP' e @ W <| Ψ '|' '>'  {{ Φ } }" :=
+Notation "'SEWP' e @ W <| Ψ '|' '>' {{ Φ } }" :=
   (sewp e%E W%iworld Ψ%ieff Φ)
   (at level 20, e, Ψ, Φ at level 200,
    format "'[' 'SEWP'  e  '/' '[          ' @  W  <|  Ψ  '|' '>'  {{  Φ  } } ']' ']'") : bi_scope.
@@ -65,17 +65,17 @@ Notation "'SEWP' e @ W <| Ψ '|' '>'  {{ Φ } }" :=
 (* Postcondition includes binder. *)
 Notation "'SEWP' e @ W {{ v , Φ } }" :=
   (sewp e%E W%iworld ⊥ (λ v, Φ)%I)
-  (at level 20, e, Φ at level 200,
+  (at level 20, e, Φ at level 200, v at level 200 as pattern,
    format "'[' 'SEWP'  e  '/' '[          ' @  W  {{  v ,  Φ  } } ']' ']'") : bi_scope.
-Notation "'SEWP' e @ W <| Ψ '|' '>'  {{ v , Φ } }" :=
+Notation "'SEWP' e @ W <| Ψ '|' '>' {{ v , Φ } }" :=
   (sewp e%E W%iworld Ψ%ieff (λ v, Φ)%I)
-  (at level 20, e, Ψ, Φ at level 200,
+  (at level 20, e, Ψ, Φ at level 200, v at level 200 as pattern,
     format "'[' 'SEWP'  e  '/' '[          ' @  W  <|  Ψ  '|' '>'  {{  v ,  Φ  } } ']' ']'") : bi_scope.
-Notation "'SEWP' e  {{ Φ } }" :=
+Notation "'SEWP' e {{ Φ } }" :=
   (sewp e%E ⊥ ⊥ Φ%I)
   (at level 20, e, Φ at level 200,
    format "'[' 'SEWP'  e  '/' '[          ' {{  Φ  } } ']' ']'") : bi_scope.
-Notation "'SEWP' e  <| Ψ '|' '>'  {{ Φ } }" :=
+Notation "'SEWP' e <| Ψ '|' '>' {{ Φ } }" :=
   (sewp e%E ⊥ Ψ%ieff Φ%I)
   (at level 20, e, Ψ, Φ at level 200,
    format "'[' 'SEWP'  e  '/' '[          ' <|  Ψ  '|' '>'  {{  Φ  } } ']' ']'") : bi_scope.

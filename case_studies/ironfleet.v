@@ -28,7 +28,7 @@ Lemma refines_unit_yield `{!relocGS Σ} Δ :
 Proof.
   rewrite refines_eq /refines_def /=.
   iIntros (?? ts) "Hs". rewrite /yield.
-  iMod (spec_node_prot_start_node_gen ts ⊥ with "Hs") as "[Hs _]".
+  iMod (spec_node_prot_start_node_gen ts with "Hs") as "[Hs _]".
   ewp_pures.
   by iFrame.
 Qed.

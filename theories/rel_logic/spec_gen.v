@@ -11,9 +11,9 @@ From ficus.language Require Export peff_lang iris_language.
 From ficus.program_logic Require Export wupd protocols.
 
 Class spec_gen `{!wupdGS Σ} (spec : expr → iProp Σ) := {
-  spec_prim_step e e' W :
+  spec_prim_step e κ e' W :
     (* Note that we do not use [pure_prim_step] as it also enforces determinacy *)
-    prim_step e [] e' → spec e ⊢ |=⟨W⟩=> spec e'
+    prim_step e κ e' → spec e ⊢ |=⟨W⟩=> spec e'
 }.
 
 Class spec_prot_gen `{!wupdGS Σ} spec W Ψ := {
@@ -86,6 +86,14 @@ Section spec_theory.
 
   Lemma step_pick (b : bool) W K :
     spec (fill K Pick) ⊢ |=⟨W⟩=> spec (fill K #b).
+  Proof.
+    iApply spec_prim_step.
+    eapply Ectx_prim_step; [done|done|].
+    constructor.
+  Qed.
+
+  Lemma step_observe (v : val) W K :
+    spec (fill K (Observe (Val v))) ⊢ |=⟨W⟩=> spec (fill K #()).
   Proof.
     iApply spec_prim_step.
     eapply Ectx_prim_step; [done|done|].
@@ -205,7 +213,7 @@ Section spec_handler_ctx.
     iIntros "Hh".
     iEval (rewrite spec_handler_ctx_eq /spec_handler_ctx_def).
     iApply wupd_world_intro; [world_solver|]. iIntros "HW".
-    iApply (greatest_fixpoint_coiter _ (λ h, spec_handler_ctx W Ψ h ∗ |=⟨⊥,W⟩=> emp)%I with "[] [$Hh $HW]"). clear.
+    iApply (greatest_fixpoint_coiter _ (λ h, spec_handler_ctx W Ψ h ∗ (|=⟨⊥,W⟩=> emp))%I with "[] [$Hh $HW]"). clear.
     iIntros "!>" (?) "[Hh HW]". rewrite spec_handler_ctx_unfold. iSplit.
     - iIntros (?) "Hs".
       iDestruct "Hh" as "[H _]".
@@ -253,7 +261,7 @@ Section spec_prot.
 
   Global Instance spec_prot_spec_gen W Ψ : spec_gen (λ e, spec_prot e W Ψ).
   Proof.
-    constructor => e e' W'.
+    constructor => e κ e' W'.
     iIntros (Hstep) "(% & Hs & $)".
     iApply spec_prim_step; last done.
     eapply Ectx_prim_step'; eauto.

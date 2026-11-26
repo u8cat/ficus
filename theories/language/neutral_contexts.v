@@ -84,7 +84,7 @@ Proof. constructor => v k. by apply InjREffS. Qed.
 Instance CaseCtx_neutral e1 e2 : NeutralFrame (CaseCtx e1 e2).
 Proof. constructor => v k. by apply CaseEffS. Qed.
 Instance ObserveCtx_neutral : NeutralFrame ObserveCtx.
-Proof. constructor => v k. by apply ResolveEffS. Qed.
+Proof. constructor => v k. by apply ObserveEffS. Qed.
 
 Lemma TryWithCtx_not_neutral e2 e3 : ¬ NeutralFrame (TryWithCtx e2 e3).
 Proof.

@@ -73,13 +73,13 @@ Proof.
   iMod (spec_prot_distr_run with "Hs") as (γd) "[Hctx Hs]".
   rewrite right_id.
 
-  iApply (ewp_world_alloc_r (W_DISTR_CTX (spec:=spec _) γd ⊥) with "[Hctx]").
-  { rewrite /W_DISTR_CTX right_id. iFrame. }
+  iApply (ewp_world_alloc_r (W_DISTR_CTX (spec:=spec _) γd ⊥ <+> ⊥)%iworld with "[Hctx]").
+  { rewrite right_id. iFrame. }
   sp_pures.
   iApply distr_run_spec.
 
   (** * Extract refinement *)
-  set (W_conc := W_SPEC_CTX (spec:=spec (close_off e')) γd ⊥).
+  set (W_conc := W_DISTR_CTX (spec:=spec (close_off e')) γd ⊥).
   set (Hspec := (spec_ra_spec_gen (close_off e'))).
   set (Hreloc := Build_relocGS Σ _ HheapGS HinvES HnetES (spec (close_off e')) γd Hspec _ HnetES').
 
@@ -105,7 +105,7 @@ Proof.
   iApply (ewp_wand with "Hrel").
   iIntros (?) "(% & Hs & Hτ)".
   iMod (spec_node_main_terminate with "Hs") as "Hs".
-  rewrite right_id.
+  rewrite !(right_id ⊥ (<+>)%iworld).
   iModIntro. iExists _.
   iApply wupd_world_intro_discard; [world_solver|].
   iSplit; [done|].

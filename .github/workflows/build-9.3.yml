@@ -1,4 +1,4 @@
-name: Build Development
+name: Build on Rocq 9.3.0
 
 on:
   push:
@@ -28,25 +28,26 @@ jobs:
       uses: actions/cache/restore@v5
       with:
         path: _opam
-        key: ${{ runner.os }}-opam-4.14.4-${{ hashFiles('*.opam') }}
+        key: ${{ runner.os }}-opam-4.14.4-rocq-9.3.0-${{ hashFiles('*.opam') }}
 
     - name: Add opam repositories
       if: steps.cache-opam-restore.outputs.cache-hit != 'true'
       run: |
         opam repo add rocq-released https://rocq-prover.org/opam/released
-        opam repo add iris-dev https://gitlab.mpi-sws.org/iris/opam.git
         opam update
 
     - name: Install dependencies
       if: steps.cache-opam-restore.outputs.cache-hit != 'true'
-      run: opam install . --deps-only
+      run: |
+        opam pin add rocq-core 9.3.0 --no-action
+        opam install . --deps-only
 
     - name: Cache dependencies
       if: steps.cache-opam-restore.outputs.cache-hit != 'true'
       uses: actions/cache/save@v5
       with:
         path: _opam
-        key: ${{ runner.os }}-opam-4.14.4-${{ hashFiles('*.opam') }}
+        key: ${{ runner.os }}-opam-4.14.4-rocq-9.3.0-${{ hashFiles('*.opam') }}
 
     - name: Compile
       run: |

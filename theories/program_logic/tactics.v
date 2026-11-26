@@ -375,7 +375,7 @@ Module EwpApplyImpl.
         lazymatch iTypeOf H with Some (_, ?t) => unify H_name H; unify H_type t end))
         (Ltac1.of_constr lem) (Ltac1.of_constr h_name) (Ltac1.of_constr h_type);
       (* Protocol of lem.
-        ψ_lem_lhs is the protocol in premise (typically on the LHS of a TCEffLe),
+        ψ_lem_lhs is the protocol in the premise (typically on the LHS of a TCEffLe);
         ψ_lem_rhs is the protocol in the tail EWP (typically on the RHS of a TCEffLe).
         ψ_lem_lhs is the actual protocol required by lem, and ψ_lem_rhs is a placeholder
         for the goal lem applies to. *)

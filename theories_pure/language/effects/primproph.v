@@ -32,7 +32,7 @@ Section definition.
 
   Definition primitive_proph_def (vs : list val) : iProp Σ :=
     own primproph_name (◯E vs).
-  Definition primitive_proph_aux: seal primitive_proph_def. by eexists. Qed.
+  Definition primitive_proph_aux: seal primitive_proph_def. Proof. by eexists. Qed.
   Definition primitive_proph := primitive_proph_aux.(unseal).
   Definition primitive_proph_unseal : primitive_proph = primitive_proph_def :=
     primitive_proph_aux.(seal_eq).

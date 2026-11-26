@@ -20,7 +20,7 @@ Definition read_coin : val :=
   let: "p" := Snd "cp" in
   match: !"c" with
     NONE => let: "r" := Pick in
-           "c" <- SOME "r";; resolve_proph: "p" to: "r";; "r"
+           "c" <- SOME "r";; (resolve_proph: "p" to: "r");; "r"
   | SOME "b" => "b"
   end.
 

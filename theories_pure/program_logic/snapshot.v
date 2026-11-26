@@ -40,21 +40,21 @@ Section definitions.
     ∃ m, ghost_map_auth snapshot_name 1 m ∗ own labelEn_name (● CoPset Len)
     ∗ ⌜map_Forall (λ Ldis e0,
       rtc (restricted_prim_step (⊤∖{[Ldis]})) e0 e ∧ Ldis ∉ Len) m⌝.
-  Definition snapshot_latest_aux : seal (snapshot_latest_def). by eexists. Qed.
+  Definition snapshot_latest_aux : seal (snapshot_latest_def). Proof. by eexists. Qed.
   Definition snapshot_latest := snapshot_latest_aux.(unseal).
   Definition snapshot_latest_unseal : snapshot_latest = snapshot_latest_def :=
     snapshot_latest_aux.(seal_eq).
 
   Definition snapshot_def dq Ldis e : iProp Σ :=
     Ldis ↪[snapshot_name]{dq} e.
-  Definition snapshot_aux : seal (snapshot_def). by eexists. Qed.
+  Definition snapshot_aux : seal (snapshot_def). Proof. by eexists. Qed.
   Definition snapshot := snapshot_aux.(unseal).
   Definition snapshot_unseal : snapshot = snapshot_def :=
     snapshot_aux.(seal_eq).
 
   Definition labelEn_def (Len : coPset) : iProp Σ :=
     own labelEn_name (◯ CoPset Len).
-  Definition labelEn_aux : seal labelEn_def. by eexists. Qed.
+  Definition labelEn_aux : seal labelEn_def. Proof. by eexists. Qed.
   Definition labelEn := labelEn_aux.(unseal).
   Definition labelEn_unseal : labelEn = labelEn_def := labelEn_aux.(seal_eq).
 

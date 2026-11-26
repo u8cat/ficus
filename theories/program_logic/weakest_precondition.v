@@ -135,7 +135,7 @@ Notation "'EWP' e @ W1 , W2 {{ Φ } }" :=
   (ewp_def W1%iworld W2%iworld e%E ⊥ Φ)
   (at level 20, e, Φ at level 200,
    format "'[' 'EWP'  e  '/' '[          ' @  W1 ,  W2  {{  Φ  } } ']' ']'") : bi_scope.
-Notation "'EWP' e @ W1 , W2 <| Ψ '|' '>'  {{ Φ } }" :=
+Notation "'EWP' e @ W1 , W2 <| Ψ '|' '>' {{ Φ } }" :=
   (ewp_def W1%iworld W2%iworld e%E Ψ%ieff Φ)
   (at level 20, e, Ψ, Φ at level 200,
    format "'[' 'EWP'  e  '/' '[          ' @  W1 ,  W2  <|  Ψ  '|' '>'  {{  Φ  } } ']' ']'") : bi_scope.
@@ -143,11 +143,11 @@ Notation "'EWP' e @ W1 , W2 <| Ψ '|' '>'  {{ Φ } }" :=
 (* Binder. *)
 Notation "'EWP' e @ W1 , W2 {{ v , Φ } }" :=
   (ewp_def W1%iworld W2%iworld e%E ⊥ (λ v, Φ)%I)
-  (at level 20, e, Φ at level 200,
+  (at level 20, e, Φ at level 200, v at level 200 as pattern,
    format "'[' 'EWP'  e  '/' '[          ' @  W1 ,  W2  {{  v ,  Φ  } } ']' ']'") : bi_scope.
-Notation "'EWP' e @ W1 , W2 <| Ψ '|' '>'  {{ v , Φ } }" :=
+Notation "'EWP' e @ W1 , W2 <| Ψ '|' '>' {{ v , Φ } }" :=
   (ewp_def W1%iworld W2%iworld e%E Ψ%ieff (λ v, Φ)%I)
-  (at level 20, e, Ψ, Φ at level 200,
+  (at level 20, e, Ψ, Φ at level 200, v at level 200 as pattern,
    format "'[' 'EWP'  e  '/' '[          ' @  W1 ,  W2  <|  Ψ  '|' '>'  {{  v ,  Φ  } } ']' ']'") : bi_scope.
 
 (*** Non-world-changing variants ***)
@@ -156,7 +156,7 @@ Notation "'EWP' e @ W {{ Φ } }" :=
   (ewp_def W%iworld W%iworld e%E ⊥ Φ)
   (at level 20, e, Φ at level 200,
    format "'[' 'EWP'  e  '/' '[          ' @  W  {{  Φ  } } ']' ']'") : bi_scope.
-Notation "'EWP' e @ W <| Ψ '|' '>'  {{ Φ } }" :=
+Notation "'EWP' e @ W <| Ψ '|' '>' {{ Φ } }" :=
   (ewp_def W%iworld W%iworld e%E Ψ%ieff Φ)
   (at level 20, e, Ψ, Φ at level 200,
    format "'[' 'EWP'  e  '/' '[          ' @  W  <|  Ψ  '|' '>'  {{  Φ  } } ']' ']'") : bi_scope.
@@ -164,29 +164,29 @@ Notation "'EWP' e @ W <| Ψ '|' '>'  {{ Φ } }" :=
 (* Binder. *)
 Notation "'EWP' e @ W {{ v , Φ } }" :=
   (ewp_def W%iworld W%iworld e%E ⊥ (λ v, Φ)%I)
-  (at level 20, e, Φ at level 200,
+  (at level 20, e, Φ at level 200, v at level 200 as pattern,
    format "'[' 'EWP'  e  '/' '[          ' @  W  {{  v ,  Φ  } } ']' ']'") : bi_scope.
-Notation "'EWP' e @ W <| Ψ '|' '>'  {{ v , Φ } }" :=
+Notation "'EWP' e @ W <| Ψ '|' '>' {{ v , Φ } }" :=
   (ewp_def W%iworld W%iworld e%E Ψ%ieff (λ v, Φ)%I)
-  (at level 20, e, Ψ, Φ at level 200,
+  (at level 20, e, Ψ, Φ at level 200, v at level 200 as pattern,
    format "'[' 'EWP'  e  '/' '[          ' @  W  <|  Ψ  '|' '>'  {{  v ,  Φ  } } ']' ']'") : bi_scope.
 
 (* World is implicitly specified by ⊥. *)
-Notation "'EWP' e  {{ v , Φ } }" :=
+Notation "'EWP' e {{ v , Φ } }" :=
   (ewp_def ⊥ ⊥ e%E ⊥ (λ v, Φ)%I)
-  (at level 20, e, Φ at level 200,
+  (at level 20, e, Φ at level 200, v at level 200 as pattern,
    format "'[' 'EWP'  e  '/' '[          ' {{  v ,  Φ  } } ']' ']'") : bi_scope.
-Notation "'EWP' e  <| Ψ '|' '>'  {{ v , Φ } }" :=
+Notation "'EWP' e <| Ψ '|' '>' {{ v , Φ } }" :=
   (ewp_def ⊥ ⊥ e%E Ψ%ieff (λ v, Φ)%I)
-  (at level 20, e, Ψ, Φ at level 200,
+  (at level 20, e, Ψ, Φ at level 200, v at level 200 as pattern,
    format "'[' 'EWP'  e  '/' '[          ' <|  Ψ  '|' '>'  {{  v ,  Φ  } } ']' ']'") : bi_scope.
 
 (* No binder, no world. *)
-Notation "'EWP' e  {{ Φ } }" :=
+Notation "'EWP' e {{ Φ } }" :=
   (ewp_def ⊥ ⊥ e%E ⊥ Φ%I)
   (at level 20, e, Φ at level 200,
    format "'[' 'EWP'  e  '/' '[          ' {{  Φ  } } ']' ']'") : bi_scope.
-Notation "'EWP' e  <| Ψ '|' '>'  {{ Φ } }" :=
+Notation "'EWP' e <| Ψ '|' '>' {{ Φ } }" :=
   (ewp_def ⊥ ⊥ e%E Ψ%ieff Φ%I)
   (at level 20, e, Ψ, Φ at level 200,
    format "'[' 'EWP'  e  '/' '[          ' <|  Ψ  '|' '>'  {{  Φ  } } ']' ']'") : bi_scope.

@@ -49,11 +49,11 @@ Section spec.
   Notation durable_pair_disk := (durable_pair_disk ld l1 l2).
   Notation durable_pair_adisk := (durable_pair_adisk ld l1 l2).
   Notation setup_durable_pair_spec := (setup_durable_pair_spec ld l1 l2).
-  Notation load_durable_pair_spec := (load_durable_pair_spec ld l1 l2).
 
   Let P : val → val → iProp Σ := λ i p, (∃ iz : Z, ⌜ (0≤iz)%Z ∧ i = #iz ∧ p = #(2 ^ iz) ⌝)%I.
   Lemma HP a0 a1 : P a0 a1 ⊢ ad♦ ♦ P a0 a1. Proof. auto. Qed.
 
+  Notation load_durable_pair_spec := (load_durable_pair_spec ld l1 l2 P P HP).
   Notation read_durable_pair_spec := (read_durable_pair_spec ld l1 l2 P P HP).
   Notation write_durable_pair_spec := (write_durable_pair_spec ld l1 l2  P P HP).
 
@@ -94,21 +94,12 @@ Section spec.
     Ra -∗ EWP main #() @ InvEn ⊤ <+> CBrwEn ⊤ (ad♦ ♦R),⊥ <|Ψ|> {{_, False}}.
   Proof.
     protocol_parameter Ψ.
-    iIntros "HRa".
-    iMod (cbrw_alloc_a nroot Ra (ad♦ ♦R) with "[] HRa") as "Hcrash".
-    { iIntros "!>(%a0 & %a1 & Hd & $) !>".
-      by iMod (durable_pair_crash with "Hd") as "$". }
-    rewrite /Ra /R.
-    iMod (cbrw_acc_update with "Hcrash") as "[Hcrash Hclose]"; first solve_ndisj.
+    iIntros "(%i & %pow2_i & Hd & HP)".
+    (* the durable pair takes over the whole crash condition *)
+    rewrite -(left_id emp%I bi_sep (ad♦ ♦R)%I).
     ewp_lam.
-    iDestruct "Hcrash" as (i pow2_i) "Hcrash".
-    iMod ("Hclose" with "[Hcrash]") as "Hcrash".
-    { iSplitL; first (iNext; iExact "Hcrash").
-      iIntros "!# [Had Hc] !>".
-      iMod (durable_pair_crash with "Had") as "Hd".
-      iModIntro. iMod "Hd". iModIntro. iFrame. }
-    iMod (cbrw_rename with "Hcrash") as "Hcrash"; first solve_ndisj.
-    ewp_apply (load_durable_pair_spec with "Hcrash"). iSplit; last done.
+    ewp_bind (load_durable_pair _) with (InvEn ⊤ <+> CBrwEn ⊤ emp)%iworld.
+    iApply (load_durable_pair_spec with "[$Hd $HP]"). iSplit; last done.
     iIntros (l) "[#His_dp Hl]".
     ewp_pures.
     iLöb as "IH" forall (i pow2_i).
@@ -189,7 +180,7 @@ Section proof.
   Theorem run_main_spec vs : primitive_proph vs ⊢ EWP run size main setup {{ _, False }}.
   Proof.
     iIntros "Hproph".
-    iApply (disklang_adequacy with "Hproph").
+    iApply (adisklang_adequacy with "Hproph").
     iIntros (?). iExists (∃ a0 a1, durable_pair_disk a0 a1 ∗ P a0 a1)%I.
     iSplitL.
     - iIntros (Ψ1 ?) "H". by iApply setup_spec.

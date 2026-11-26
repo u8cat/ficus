@@ -29,7 +29,7 @@ Definition toss_coin : val :=
   let: "c" := Fst "cp" in
   let: "p" := Snd "cp" in
   let: "r" := Pick #() in
-  "c" <- "r";; resolve_proph: "p" to: "r";; #().
+  "c" <- "r";; (resolve_proph: "p" to: "r");; #().
 
 Section proof.
   Context `{!heapGS Σ, !heapES Σ, !prophES Σ}.

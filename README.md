@@ -8,10 +8,10 @@ A specific guideline for the artifact evaluation is at [AE.md](./docs/AE.md).
 
 The development is known to compile with
 
-- [Rocq](https://rocq-prover.org/) 9.1.0
+- [Rocq](https://rocq-prover.org/) 9.0.1, 9.1.1, 9.2.0, or 9.3.0
 - [std++](https://gitlab.mpi-sws.org/iris/stdpp) 1.13.0
 - [Iris](https://gitlab.mpi-sws.org/iris/iris/) 4.5.0
-- [Autosubst](https://github.com/rocq-community/autosubst) dev
+- [Autosubst](https://github.com/rocq-community/autosubst) 1.10
 
 It has been tested on Linux x86-64, macOS arm64, and Windows x64 with MSYS2.
 
@@ -25,10 +25,9 @@ opam switch create ficus 4.14.4
 opam switch link ficus .
 ```
 
-Step 3. Add the Rocq and Iris `opam` repositories.
+Step 3. Add the Rocq `opam` repository.
 ```sh
 opam repo add rocq-released https://rocq-prover.org/opam/released
-opam repo add iris-dev https://gitlab.mpi-sws.org/iris/opam.git
 opam update
 ```
 
@@ -54,14 +53,14 @@ Step 6. Build the development.
 dune build --profile dev --display=short
 ```
 
-Please be aware that this step can take more than an hour on a single core machine, and each Rocq process can take up to 1.5 GiB of memory. The `dune build` command uses all available cores to build in parallel by default, but if the memory is limited, use the `-j <n>` flag to limit the number of parallel jobs.
+Please be aware that this step can take more than an hour on a single-core machine, and each Rocq process can take up to 1.5 GiB of memory. The `dune build` command uses all available cores to build in parallel by default, but if the memory is limited, use the `-j <n>` flag to limit the number of parallel jobs.
 
 ## Using the development as a dependency
 
 This repository contains two opam packages:
 
 - `rocq-ficus`: the development of Ficus, which also includes RelFicus, a complete port of Iris HeapLang, the proofmode support for custom effects, and all effects and worlds used by the case studies of the paper.
-- `rocq-pureficus`: the development of PureFicus. The primary goal of this package is to show that the two primitive effects in FicusLang can be eliminated, but the package itself lacks many features supported by Ficus, notably, it does not contain the relational logic, the proofmode, and effects about crash-recovery and distributed systems. We therefore do not recommend using this package as a dependency.
+- `rocq-pureficus`: the development of PureFicus. The primary goal of this package is to show that the two primitive effects in FicusLang can be eliminated, but the package itself lacks many features supported by Ficus; notably, it does not contain the relational logic, the proofmode, and effects about crash recovery and distributed systems. We therefore do not recommend using this package as a dependency.
 
 To use the `rocq-ficus` package, add this to the `depends` field of your opam file:
 ```
@@ -82,10 +81,9 @@ opam pin add --no-action rocq-ficus.dev <directory>
 ```
 where `<directory>` is the path of the directory containing the development.
 
-
 ## Code structure
 
-- The development of Ficus is at the `theories/` directory, and the development of PureFicus is at the `theories_pure/` directory. Both follow the same structure.
+- The development of Ficus is in the `theories/` directory, and the development of PureFicus is in the `theories_pure/` directory. Both follow the same structure.
     + `language/*.v`: the definition of (Pure)FicusLang
     + `language/effects/*.v`: the protocols and client-side reasoning rules of effects
     + `language/effects/impl/`: the handlers of effects and their specifications
@@ -97,10 +95,11 @@ where `<directory>` is the path of the directory containing the development.
     + `rel_logic/`: the development of RelFicus logic
     + `typing/`: definitions of several type systems
     + `client_languages/`: closed languages modeled by (Pure)Ficus
-- Additional end-to-end results are at the `case_studies/` directory.
+- Additional end-to-end results are in the `case_studies/` directory.
     + `yield.v`: the proof that `yield` refines `()` under `run_conc`, justifying the soundness of the Ficus concurrency model
     + `prophheap.v`: the implicit prophecies technique discussed in §5
-    + `durable_state.v`: a closed program using the durable pair mentioned in §6.3
+    + `durable_state.v`: a closed program using the durable pair mentioned in §6.4
+    + `adisk_yield.v`: the proof that `yield` refines `()` under the crash model in §6
     + `ironfleet.v`: the proof that `yield` refines `()` under `run_distr`, justifying the soundness of the IronFleet-style distributed execution model
     + `hw_queue.v`: a port of HeapLang's Herlihy-Wing queue example
     + `predet/`: the soundness proof of the pre-deterministic model used by PureFicus
@@ -109,7 +108,7 @@ A detailed list linking each paper claim to the corresponding Rocq code is at [A
 
 ## Notation table
 
-### Language (§2.1 and §9)
+### Language (§2.1 and §A)
 
 | Paper | Rocq | Note |
 |---|---|---|
@@ -134,7 +133,7 @@ A detailed list linking each paper claim to the corresponding Rocq code is at [A
 | `Ψ1 ⊕ Ψ2` | `Ψ1 <+> Ψ2` | |
 | `Ψ1 ⊑ Ψ2` | `Ψ1 ⊑ Ψ2` | |
 | `tags(Ψ) ⊆ T` | `tagged_iEff Ψ T` | Instead of requiring `t ∉ tags(Ψ)`, some rules remove the tags `T` from `Ψ` with `T ∖> Ψ`. |
-| `∃x. v = w ∗ P ∗ (∀y. Q −∗ Φ(r))` | `>> x >> S! w {{ P }}; << y << R? r {{ Q }}` | A syntactic sugar for the basic form of protocols. |
+| `∃x. v = w ∗ P ∗ (∀y. Q −∗ Φ(r))` | `>> x >> S! w {{ P }}; << y << R? r {{ Q }}` | Syntactic sugar for the basic form of protocols. |
 | `ewp e ⟨Ψ⟩ {v. Φ}` | `EWP e <\| Ψ \|> {{ v, Φ }}` | Both worlds are `⊥`. Omitting `<\| Ψ \|>` means the protocol is `⊥`. |
 | `ewp_{W1,W2} e ⟨Ψ⟩ {v. Φ}` | `EWP e @ W1, W2 <\| Ψ \|> {{ v, Φ }}` | |
 | `ewp_W e ⟨Ψ⟩ {v. Φ}` | `EWP e @ W <\| Ψ \|> {{ v, Φ }}` | |
@@ -144,7 +143,7 @@ A detailed list linking each paper claim to the corresponding Rocq code is at [A
 | `W1 \|⇛W2 P` | `\|=⟨W1,W2⟩=> P` | |
 | `\|⇛W P` | `\|=⟨W⟩=> P` | |
 | `P^N` (invariant) | `inv N P` | |
-| `Tok_I(E)` | `InvEn E` | |
+| `TokI(E)` | `InvEn E` | |
 | `S^γ(x)` | `state γ x` | |
 | `ℓ ↦ v` | `l ↦ v` | |
 
@@ -155,7 +154,7 @@ A detailed list linking each paper claim to the corresponding Rocq code is at [A
 | `espec_W e ⟨Ψ⟩` | `spec_prot e W Ψ` | |
 | `espec^{γ;t}_W e ⟨Ψ⟩` | `spec_thread_prot γ t e W Ψ` | |
 | `spec^γ_t(e)` | `spec_thread γ t e` | |
-| `CTX^γ(W, Ψ)` | `W_SPEC_CTX γ W Ψ` | |
+| `CTX^γ(W, Ψ)` | `W_CONC_CTX γ W Ψ` | |
 | `M`, `C` (thread types) | `IsMain`, `IsChild` | |
 | `ℓ ↦s v` | `l ↦ₛ v` | |
 | `Θ \| Γ ⊢ e : τ` | `Γ ⊢ₜ e : τ` | Type variables are de Bruijn indices, so `Θ` is implicit. |
@@ -172,7 +171,7 @@ A detailed list linking each paper claim to the corresponding Rocq code is at [A
 | `primProph(v)` | `primitive_proph vs` | |
 | `proph(p, v)` | `proph p vs` | The prophesied values are pairs. |
 | `♦P` | `♦P` | |
-| `Tok_C(Rc)` | `CBrwEn E Rc` | `E` is the set of enabled crash borrows. |
+| `CC(R)` | `CBrwEn E R` | `E` is the set of enabled crash borrows. |
 | `\boxed{P \| R}` | `cbrw N P R` | `N` is the namespace of the crash borrow. |
 | `ℓ ↦d [vc] v` | `l ad↦[vc] v` | The points-to of the synchronous disk underneath is `l d↦ v`. |
 | `t ⇝ M` | `t n↦ M` | Its persistent lower bound is `t n↦ˡᵇ M`. |
@@ -191,7 +190,7 @@ FunctionalExtensionality.functional_extensionality_dep :
   ∀ (A : Type) (B : A → Type) (f g : ∀ x : A, B x),
     (∀ x : A, f x = g x) → f = g
 ```
-This affects theorems in `theories/typing/` and `case_studies/{yield,ironfleet}.v`.
+This affects theorems in `theories/typing/` and `case_studies/{yield,ironfleet,disk_yield,adisk_yield}.v`.
 
 ## License
 

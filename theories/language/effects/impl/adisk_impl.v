@@ -30,13 +30,13 @@ Definition adisk_store_impl : val := λ: "l" "v",
   if: map_has "map" "l" then
     let: "vp" := map_lookup "map" "l" in
     let: "p_old" := Snd "vp" in
-    resolve_proph: "p_old" to: #false;;
+    (resolve_proph: "p_old" to: #false);;
     Write (map_update "map" "l" ("v", "p"))
   else
     Write (map_insert "map" "l" ("v", "p")).
 
 Local Definition writeback: val := λ: "l" "v" "p",
-  resolve_proph: "p" to: #true;;
+  (resolve_proph: "p" to: #true);;
   DiskStore "l" "v".
 
 Local Definition writeback_all : val := rec: "wb" "map" :=
@@ -56,6 +56,26 @@ Definition adisk_barrier_impl : val := λ: "ls",
   let: "map" := Read #() in
   writeback_all "map";;
   Write empty_map.
+
+Local Definition writeback_some : val := rec: "wb" "map" :=
+  match: "map" with
+    SOME "kvm" =>
+    let: "l" := Fst (Fst "kvm") in
+    let: "vp" := Snd (Fst "kvm") in
+    let: "v" := Fst "vp" in
+    let: "p" := Snd "vp" in
+    let: "map" := Snd "kvm" in
+    if: Pick then
+      writeback "l" "v" "p";;
+      "wb" "map"
+    else
+      map_insert ("wb" "map") "l" "vp"
+  | NONE => empty_map
+  end.
+
+Definition adisk_partial_barrier_impl : val := λ: <>,
+  let: "map" := Read #() in
+  Write (writeback_some "map").
 
 Section def.
   Context `{!stateE Σ, !prophES Σ, !diskES Σ} (γ : gname).
@@ -372,4 +392,89 @@ Section verification.
     eapply Hresolved.
     eapply lookup_weaken; eassumption.
   Qed.
+
+  (*************** Begin LLM-generated code. ****************)
+  (*            Claude Opus 5.5 (xhigh, v2.1.280)           *)
+  (* [Bo] is the part of the buffer that is kept by the previous iterations. *)
+  Local Lemma writeback_some_spec b B Bo D W Ψ Φ `{!TCEffLe (STATE γ<+>PROPH<+>DISK) Ψ} :
+    dom B ⊆ dom D → is_map b B → B ##ₘ Bo →
+    ([∗ map] l↦x ∈ D, adisk_pointsto_internal (B ∪ Bo) l x.1 x.2) -∗
+    (∀ b' B', ⌜is_map b' B' ∧ B' ⊆ B⌝ -∗
+      ([∗ map] l↦x ∈ D, adisk_pointsto_internal (B' ∪ Bo) l x.1 x.2) -∗ Φ b') -∗
+    EWP writeback_some b @ W <| Ψ |> {{ Φ }}.
+  Proof.
+    protocol_parameter Ψ.
+    iIntros (HBD Hmap HBo) "Hls HΦ".
+    iInduction Hmap as [|b B l x Hmap IHmap HBl] forall (Bo HBo Φ); ewp_rec.
+    - unfold empty_map. ewp_pures.
+      iApply ("HΦ" with "[] Hls"). iPureIntro. split; [constructor|done].
+    - apply map_disjoint_insert_l in HBo as [HBol HBo'].
+      (* the entry of [l] stores a write and its prophecy *)
+      assert (∃ vc_v, D !! l = Some vc_v) as [[vc v] HDl].
+      { apply elem_of_dom. set_solver. }
+      iDestruct (big_sepM_delete with "Hls") as "[Hl Hls]"; first eassumption.
+      simpl.
+      iDestruct "Hl" as "[(%p & %HBl' & %vs & Hp & Hd) | (%HBl' & Hd & ->)]";
+        last by rewrite lookup_union_l' lookup_insert_eq in HBl'.
+      remember HBl' as HBl'' eqn:Hx; clear Hx.
+      rewrite lookup_union_l' lookup_insert_eq in HBl'; last by eexists.
+      inversion HBl'. subst x.
+      ewp_pures.
+      ewp_bind Pick. iApply ewp_pick. iIntros "!>" ([]); iModIntro; ewp_pures.
+      + (* [l] is written back *)
+        ewp_apply (writeback_spec with "[Hp Hd]") as "Hl"; first exact HBl''.
+        { iLeft. by iFrame. }
+        rewrite delete_union delete_insert_id; last done.
+        rewrite (delete_id Bo); last done.
+        ewp_pures.
+        iDestruct (big_sepM_mono with "Hls") as "Hls".
+        { iIntros (l' x' HDl') "Hl".
+          iDestruct (adisk_pointsto_internal_delete_buffer _ _ _ _ l with "Hl") as "Hl".
+          - by apply lookup_delete_Some in HDl' as [Hne _].
+          - rewrite delete_union delete_insert_id; last done.
+            rewrite (delete_id Bo); last done. iExact "Hl". }
+        iDestruct (big_sepM_insert with "[Hl $Hls]") as "Hls"; first apply lookup_delete_eq.
+        { by change (adisk_pointsto_internal (B ∪ Bo) l vc v)
+            with (adisk_pointsto_internal (B ∪ Bo) l (vc,v).1 (vc,v).2). }
+        rewrite insert_delete_id; last exact HDl.
+        iApply ("IHmap" with "[%] [%] Hls"); [set_solver|done|].
+        iIntros (b' B' [Hb' HB']) "Hls".
+        iApply ("HΦ" with "[%] Hls"). split; first done.
+        trans B; first done. by apply insert_subseteq.
+      + (* [l] stays in the buffer *)
+        iDestruct (big_sepM_insert _ _ l (vc, v) with "[Hp Hd $Hls]") as "Hls";
+          first apply lookup_delete_eq.
+        { simpl. iLeft. iFrame "Hp Hd". by iPureIntro. }
+        rewrite insert_delete_id; last exact HDl.
+        ewp_bind (writeback_some _).
+        iPoseProof ("IHmap" with "[%]") as "IH"; first set_solver.
+        iApply ("IH" $! (<[l:=(v, #p)%V]> Bo) with "[%] [Hls]").
+        { by apply map_disjoint_insert_r. }
+        { rewrite -insert_union_r; last done. by rewrite insert_union_l. }
+        iIntros (b' B' [Hb' HB']) "Hls".
+        assert (B' !! l = None) as HB'l by by apply (lookup_weaken_None B' B).
+        ewp_apply map_insert_spec; [done..|].
+        iIntros (m' Hm').
+        iApply ("HΦ" with "[%] [Hls]").
+        { split; first done. by apply insert_mono. }
+        rewrite -insert_union_l insert_union_r //.
+  Qed.
+
+  Lemma adisk_partial_barrier_impl_spec W Ψ Φ `{!TCEffLe (STATE γ<+>PROPH<+>DISK) Ψ} :
+    effect_adisk_inv -∗ (effect_adisk_inv -∗ Φ #()) -∗
+      EWP adisk_partial_barrier_impl #() @ W <| Ψ |> {{ Φ }}.
+  Proof.
+    protocol_parameter Ψ.
+    iIntros "(%D & %b & %B & H● & H◯ & HSt & %Hmap & %Hdom) HΦ".
+    rewrite /adisk_partial_barrier_impl. ewp_read.
+    ewp_pures.
+    ewp_bind (writeback_some _).
+    iApply (writeback_some_spec _ _ ∅ with "[H◯]"); [done|done|solve_map_disjoint|..].
+    { by rewrite right_id_L. }
+    iIntros (b' B' [Hb' HB']) "H◯". rewrite right_id_L.
+    ewp_write.
+    iApply "HΦ". iFrame. iPureIntro. split; first done.
+    trans (dom B); last done. by apply subseteq_dom.
+  Qed.
+  (**************** End LLM-generated code. *****************)
 End verification.

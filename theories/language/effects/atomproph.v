@@ -31,7 +31,7 @@ Section protocol.
     iApply "Hmono". iApply ("H" with "[$] [$]").
   Qed.
 
-  Definition RESOLVE_aux : seal RESOLVE_def. by eexists. Qed.
+  Definition RESOLVE_aux : seal RESOLVE_def. Proof. by eexists. Qed.
   Definition RESOLVE := RESOLVE_aux.(unseal).
   Definition RESOLVE_unfold : RESOLVE = RESOLVE_def := RESOLVE_aux.(seal_eq).
 

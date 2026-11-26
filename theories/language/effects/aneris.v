@@ -12,7 +12,7 @@ From ficus.program_logic Require Import reasoning_rules.
 From ficus.language.effects Require Import state.
 From ficus.language.effects Require Export net.
 
-(* Network, but with Aneris style protocol *)
+(* Network, but with Aneris-style protocol *)
 
 Class anerisEpreS (Σ : gFunctors) := {
   #[local] anerisEpreS_proto :: inG Σ (gmap_viewR Z (agreeR $ laterO (package -d> iPropO Σ)));
@@ -53,7 +53,7 @@ Global Arguments aneris_net_name {Σ} _.
     ⌜ history_R_inv MSG HIS ∧ history_T_inv MSG HIS ⌝ ∗
     [∗ map] to↦buf ∈ NET, ∃ BUF, ⌜is_bag buf BUF⌝ ∗ [∗ mset] v ∈ BUF, buffer_inv to MSG v.
 
-  We put the PROTO part of network_inv to a world satisfaction so that the client
+  We put the PROTO part of network_inv in a world satisfaction so that the client
   can update the protocol without raising an effect. To connect the PROTO part with
   the rest of network_inv, we introduce two excl_auth resources on NET and MSG, and
   put their authoritative and fragment elements in the effect handler and the world
@@ -89,14 +89,14 @@ Section pointsto_def.
   Context `{hG : !anerisES Σ}.
   Local Definition aneris_proto_def (ip : Z) dq (φ : package → iProp Σ) : iProp Σ :=
     own (aneris_proto_name hG) (gmap_view_frag ip dq (to_agree $ Next (φ : package -d> iProp Σ))).
-  Local Definition aneris_proto_aux : seal aneris_proto_def. by eexists. Qed.
+  Local Definition aneris_proto_aux : seal aneris_proto_def. Proof. by eexists. Qed.
   Definition aneris_proto := aneris_proto_aux.(unseal).
   Local Lemma aneris_proto_unseal : aneris_proto = aneris_proto_def.
   Proof. apply aneris_proto_aux.(seal_eq). Qed.
 
   Local Definition aneris_history_def (ip : Z) (RT : gset package * gset package) : iProp Σ :=
     ip ↪[aneris_history_name hG] RT.
-  Local Definition aneris_history_aux : seal aneris_history_def. by eexists. Qed.
+  Local Definition aneris_history_aux : seal aneris_history_def. Proof. by eexists. Qed.
   Definition aneris_history := aneris_history_aux.(unseal).
   Local Lemma aneris_history_unseal : aneris_history = aneris_history_def.
   Proof. apply aneris_history_aux.(seal_eq). Qed.

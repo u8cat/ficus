@@ -190,7 +190,7 @@ Next Obligation.
   iIntros (?) "HΦ".
   iApply "Hm". by iApply "H".
 Qed.
-Definition iEffPre_base_aux : seal (@iEffPre_base_def). by eexists. Qed.
+Definition iEffPre_base_aux : seal (@iEffPre_base_def). Proof. by eexists. Qed.
 Definition iEffPre_base := iEffPre_base_aux.(unseal).
 Definition iEffPre_base_eq : @iEffPre_base = @iEffPre_base_def :=
   iEffPre_base_aux.(seal_eq).
@@ -206,7 +206,7 @@ Next Obligation.
   iDestruct 1 as (a) "H". iExists a.
   iApply (iEff_mono with "Hm H").
 Qed.
-Definition iEffPre_exist_aux : seal (@iEffPre_exist_def). by eexists. Qed.
+Definition iEffPre_exist_aux : seal (@iEffPre_exist_def). Proof. by eexists. Qed.
 Definition iEffPre_exist := iEffPre_exist_aux.(unseal).
 Definition iEffPre_exist_eq : @iEffPre_exist = @iEffPre_exist_def :=
   iEffPre_exist_aux.(seal_eq).
@@ -221,7 +221,7 @@ Arguments iEffPre_texist {_ _} _%_ieff /.
 (* Construct a predicate from a pair of a value [w] and an assertion [Q]. *)
 Definition iEffPost_base_def {Σ} (w : val) (Q : iProp Σ) : val -d> iPropO Σ
   := (λ w', ⌜ w = w' ⌝ ∗ Q)%I.
-Definition iEffPost_base_aux : seal (@iEffPost_base_def). by eexists. Qed.
+Definition iEffPost_base_aux : seal (@iEffPost_base_def). Proof. by eexists. Qed.
 Definition iEffPost_base := iEffPost_base_aux.(unseal).
 Definition iEffPost_base_eq : @iEffPost_base = @iEffPost_base_def :=
   iEffPost_base_aux.(seal_eq).
@@ -232,7 +232,7 @@ Instance: Params (@iEffPost_base) 2 := {}.
 Program Definition iEffPost_exist_def {Σ A}
   (e : A → (val -d> iPropO Σ)) : val -d> iPropO Σ :=
   (λ w', ∃ a, e a w')%I.
-Definition iEffPost_exist_aux : seal (@iEffPost_exist_def). by eexists. Qed.
+Definition iEffPost_exist_aux : seal (@iEffPost_exist_def). Proof. by eexists. Qed.
 Definition iEffPost_exist := iEffPost_exist_aux.(unseal).
 Definition iEffPost_exist_eq : @iEffPost_exist = @iEffPost_exist_def :=
   iEffPost_exist_aux.(seal_eq).
@@ -253,7 +253,7 @@ Next Obligation.
   iDestruct 1 as (?) "[$ H]".
   iApply (iEff_mono with "Hm H").
 Qed.
-Definition iEff_marker_aux : seal (@iEff_marker_def). by eexists. Qed.
+Definition iEff_marker_aux : seal (@iEff_marker_def). Proof. by eexists. Qed.
 Definition iEff_marker := iEff_marker_aux.(unseal).
 Definition iEff_marker_eq : @iEff_marker = @iEff_marker_def :=
   iEff_marker_aux.(seal_eq).
@@ -270,7 +270,7 @@ Next Obligation.
   iDestruct 1 as "[$ H]".
   iApply (iEff_mono with "Hm H").
 Qed.
-Definition iEff_filter_aux : seal (@iEff_filter_def). by eexists. Qed.
+Definition iEff_filter_aux : seal (@iEff_filter_def). Proof. by eexists. Qed.
 Definition iEff_filter := iEff_filter_aux.(unseal).
 Definition iEff_filter_eq : @iEff_filter = @iEff_filter_def :=
   iEff_filter_aux.(seal_eq).
@@ -286,7 +286,7 @@ Next Obligation.
   iDestruct 1 as "[H|H]"; [iLeft|iRight];
   iApply (iEff_mono with "Hm H").
 Qed.
-Definition iEff_sum_aux : seal (@iEff_sum_def). by eexists. Qed.
+Definition iEff_sum_aux : seal (@iEff_sum_def). Proof. by eexists. Qed.
 Definition iEff_sum := iEff_sum_aux.(unseal).
 Definition iEff_sum_eq : @iEff_sum = @iEff_sum_def :=
   iEff_sum_aux.(seal_eq).
@@ -300,31 +300,31 @@ Instance: Params (@iEff_sum) 1 := {}.
 (* Notation for send/recv protocols. *)
 
 Notation "'S!' v {{ P } } ; Q'" := (iEffPre_base v P Q')
-  (at level 200, v at level 20, right associativity,
+  (at level 10, Q' at level 200, v at level 20,
    format "S! v {{  P  } } ; Q'") : ieff_scope.
 
 Notation "'R?' w {{ Q } }" := (iEffPost_base w Q)
-  (at level 200, w at level 20, right associativity,
+  (at level 10, w at level 20,
    format "R? w  {{  Q  } }") : ieff_scope.
 
 Notation ">> x .. y >> e" :=
   (iEffPre_exist (λ x, .. (iEffPre_exist (λ y, e)) .. )%ieff)
-  (at level 200, x binder, y binder, right associativity,
+  (at level 10, e at level 200, x binder, y binder,
    format ">>  x  ..  y >>  e") : ieff_scope.
 
 Notation "<< x .. y << e" :=
   (iEffPost_exist (λ x, .. (iEffPost_exist (λ y, e)) .. )%ieff)
-  (at level 200, x binder, y binder, right associativity,
+  (at level 10, e at level 200, x binder, y binder,
    format "<<  x  ..  y <<  e") : ieff_scope.
 
 Notation "'>>..' x .. y >> e" :=
   (iEffPre_texist (λ x, .. (iEffPre_texist (λ y, e)) .. )%ieff)
-  (at level 200, x binder, y binder, right associativity,
+  (at level 10, e at level 200, x binder, y binder,
    format ">>..  x  ..  y >>  e") : ieff_scope.
 
 Notation "'<<..' x .. y << e" :=
   (iEffPost_texist (λ x, .. (iEffPost_texist (λ y, e)) .. )%ieff)
-  (at level 200, x binder, y binder, right associativity,
+  (at level 10, e at level 200, x binder, y binder,
    format "<<..  x  ..  y <<  e") : ieff_scope.
 
 (* Notation for protocol sum and marked protocol. *)

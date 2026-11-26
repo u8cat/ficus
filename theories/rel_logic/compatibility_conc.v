@@ -226,7 +226,7 @@ Section compatibility.
     iIntros (?) "IH".
     rewrite refines_eq /refines_def.
     iIntros (???) "Hs /=".
-    iMod (spec_thread_prot_fork _ W  with "[$Hs]") as "[Ht Hc]".
+    iMod (spec_thread_prot_fork _ ⊥ with "[$Hs]") as "[Ht Hc]".
     { done. }
     { done. }
     iSpecialize ("IH" $! [] with "[//] Hc").

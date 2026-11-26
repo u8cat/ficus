@@ -16,7 +16,7 @@ Context `{!heapGS Σ, !cbrwES Σ}.
 
 Program Definition DURA_def (W : iWorld Σ) (Ψ : iEff Σ): iEff Σ :=
   IEff (λ v, λne Φ, ∃ R, (iEff_car Ψ v (λ r, |=⟨⊥,W<+>CBrwEn ⊤ R⟩=>
-    R ∧ |=⟨W<+>CBrwEn ⊤ R,⊥⟩=> Φ r)))%I _.
+    R ∧ (|=⟨W<+>CBrwEn ⊤ R,⊥⟩=> Φ r))))%I _.
 Next Obligation.
   intros W Ψ v n Φ Φ' HΦ.
   repeat (solve_proper || f_equiv).
@@ -32,7 +32,7 @@ Next Obligation.
   iMod "H"; iModIntro.
   by iApply "Hm".
 Qed.
-Definition DURA_aux: seal DURA_def. by eexists. Qed.
+Definition DURA_aux: seal DURA_def. Proof. by eexists. Qed.
 Definition DURA := DURA_aux.(unseal).
 Lemma DURA_unfold: DURA = DURA_def.
 Proof. by apply DURA_aux.(seal_eq). Qed.
@@ -49,7 +49,7 @@ Global Instance DURA_proper: Proper ((≡) ==> (≡) ==> (≡)) DURA.
 Proof. apply: ne_proper_2. Qed.
 
 Lemma DURA_eq v (Φ: val → iProp Σ) (W : iWorld Σ) (Ψ : iEff Σ):
-  iEff_car (DURA W Ψ) v Φ ⊣⊢ ∃ R, iEff_car Ψ v (λ r, |=⟨⊥,W<+>CBrwEn ⊤ R⟩=> R ∧ |=⟨W<+>CBrwEn ⊤ R,⊥⟩=> Φ r).
+  iEff_car (DURA W Ψ) v Φ ⊣⊢ ∃ R, iEff_car Ψ v (λ r, |=⟨⊥,W<+>CBrwEn ⊤ R⟩=> R ∧ (|=⟨W<+>CBrwEn ⊤ R,⊥⟩=> Φ r)).
 Proof. rewrite DURA_unfold //=. Qed.
 
 Global Instance tagged_DURA W Ψ T `{!tagged_iEff Ψ T}: tagged_iEff (DURA W Ψ) T.

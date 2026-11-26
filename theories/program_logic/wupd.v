@@ -91,7 +91,7 @@ Global Instance iWorld_bottom {Σ} : Bottom (iWorld Σ) := IWorld emp%I.
 
 Local Definition iWorld_sum_def {Σ} (w1 w2 : iWorld Σ) : iWorld Σ :=
   IWorld (iWorld_car w1 ∗ iWorld_car w2)%I.
-Local Definition iWorld_sum_aux : seal (@iWorld_sum_def). by eexists. Qed.
+Local Definition iWorld_sum_aux : seal (@iWorld_sum_def). Proof. by eexists. Qed.
 Definition iWorld_sum := iWorld_sum_aux.(unseal).
 Local Definition iWorld_sum_eq : @iWorld_sum = @iWorld_sum_def :=
   iWorld_sum_aux.(seal_eq).
@@ -331,7 +331,7 @@ Section wupd.
 
   Local Definition wupd_def W1 W2 P : iProp Σ :=
     iWorld_car W1-∗ |==£> (◇ (iWorld_car W2 ∗ P)).
-  Local Definition wupd_aux : seal (wupd_def). by eexists. Qed.
+  Local Definition wupd_aux : seal (wupd_def). Proof. by eexists. Qed.
   Definition wupd := wupd_aux.(unseal).
   Local Lemma wupd_unseal : wupd = wupd_def.
   Proof. apply wupd_aux.(seal_eq). Qed.
@@ -388,7 +388,7 @@ Notation "|=⟨ W ⟩=> Q" := (wupd W W Q) : bi_scope.
 Notation "P =⟨ W ⟩=∗ Q" := (P -∗ |=⟨W⟩=> Q)%I : bi_scope.
 Notation "P =⟨ W ⟩=∗ Q" := (P -∗ |=⟨W⟩=> Q) : stdpp_scope.
 
-Notation "|=⟨ Wo ⟩ [ Wi ]▷=> Q" := (|=⟨Wo,Wi⟩=> ▷ |=⟨Wi,Wo⟩=> Q)%I : bi_scope.
+Notation "|=⟨ Wo ⟩ [ Wi ]▷=> Q" := (|=⟨Wo,Wi⟩=> ▷ (|=⟨Wi,Wo⟩=> Q))%I : bi_scope.
 Notation "P =⟨ Wo ⟩ [ Wi ]▷=∗ Q" := (P -∗ |=⟨Wo⟩[Wi]▷=> Q)%I : bi_scope.
 Notation "P =⟨ Wo ⟩ [ Wi ]▷=∗ Q" := (P -∗ |=⟨Wo⟩[Wi]▷=> Q) : stdpp_scope.
 
@@ -458,7 +458,7 @@ Section wupd_laws.
     by iFrame.
   Qed.
 
-  Lemma wupd_world_frame_r W1 W2 Wf1 Wf2 P : (iWorld_car Wf1 =⟨W1,W2⟩=∗ iWorld_car Wf2 ∗ P) ⊣⊢ |=⟨W1<+>Wf1,W2<+>Wf2⟩=> P.
+  Lemma wupd_world_frame_r W1 W2 Wf1 Wf2 P : (iWorld_car Wf1 =⟨W1,W2⟩=∗ iWorld_car Wf2 ∗ P) ⊣⊢ (|=⟨W1<+>Wf1,W2<+>Wf2⟩=> P).
   Proof.
     rewrite !wupd_unseal. iSplit.
     - rewrite iWorld_sum_eq.
@@ -497,14 +497,14 @@ Section wupd_laws.
   Qed.
 
   Lemma wupd_add_later W1 W2 P :
-    £ 1 -∗ (▷ |=⟨W1,W2⟩=> P) -∗ |=⟨W1,W2⟩=> P.
+    £ 1 -∗ (▷ (|=⟨W1,W2⟩=> P)) -∗ |=⟨W1,W2⟩=> P.
   Proof.
     iIntros "Hf Hupd". iApply (wupd_trans W1 W1).
     iApply (wupd_elim_later with "Hf Hupd").
   Qed.
 
   Lemma wupd_add_laterN W1 W2 P n :
-    £ n -∗ (▷^n |=⟨W1,W2⟩=> P) -∗ |=⟨W1,W2⟩=> P.
+    £ n -∗ (▷^n (|=⟨W1,W2⟩=> P)) -∗ |=⟨W1,W2⟩=> P.
   Proof.
     iIntros "Hf Hupd". iInduction n as [|n] "IH"; first done.
     iDestruct "Hf" as "[H1 Hf]".
@@ -540,19 +540,19 @@ Section wupd_derived_laws.
   Proof. by rewrite {1}(wupd_world_intro_subseteq W W P) // wupd_trans. Qed.
   Lemma wupd_except_0 W1 W2 P : (|=⟨W1,W2⟩=> ◇ P) ⊢ |=⟨W1,W2⟩=> P.
   Proof. by rewrite {1}(wupd_intro W2 P) except_0_wupd wupd_trans. Qed.
-  Lemma wupd_idemp W P : (|=⟨W⟩=> |=⟨W⟩=> P) ⊣⊢ |=⟨W⟩=> P.
+  Lemma wupd_idemp W P : (|=⟨W⟩=> |=⟨W⟩=> P) ⊣⊢ (|=⟨W⟩=> P).
   Proof.
     apply: anti_symm.
     - apply wupd_trans.
     - apply wupd_intro.
   Qed.
-  Lemma wupd_idemp_l W W' P : (|=⟨W⟩=> |=⟨W,W'⟩=> P) ⊣⊢ |=⟨W,W'⟩=> P.
+  Lemma wupd_idemp_l W W' P : (|=⟨W⟩=> |=⟨W,W'⟩=> P) ⊣⊢ (|=⟨W,W'⟩=> P).
   Proof.
     apply: anti_symm.
     - apply wupd_trans.
     - apply wupd_intro.
   Qed.
-  Lemma wupd_idemp_r W W' P : (|=⟨W',W⟩=> |=⟨W⟩=> P) ⊣⊢ |=⟨W',W⟩=> P.
+  Lemma wupd_idemp_r W W' P : (|=⟨W',W⟩=> |=⟨W⟩=> P) ⊣⊢ (|=⟨W',W⟩=> P).
   Proof.
     apply: anti_symm.
     - apply wupd_trans.
@@ -583,7 +583,7 @@ Section wupd_derived_laws.
     apply wand_intro_r. rewrite sep_elim_l. done.
   Qed.
 
-  Lemma wupd_frame_l W1 W2 R Q : (R ∗ |=⟨W1,W2⟩=> Q) ⊢ |=⟨W1,W2⟩=> R ∗ Q.
+  Lemma wupd_frame_l W1 W2 R Q : (R ∗ (|=⟨W1,W2⟩=> Q)) ⊢ |=⟨W1,W2⟩=> R ∗ Q.
   Proof. rewrite !(comm _ R); apply wupd_frame_r. Qed.
   Lemma wupd_wand_l W1 W2 P Q : (P -∗ Q) ∗ (|=⟨W1,W2⟩=> P) ⊢ |=⟨W1,W2⟩=> Q.
   Proof. by rewrite wupd_frame_l wand_elim_l. Qed.
@@ -596,7 +596,7 @@ Section wupd_derived_laws.
   Proof. rewrite /Absorbing /bi_absorbingly wupd_frame_l =>-> //. Qed. *)
 
   Lemma wupd_trans_frame W1 W2 W3 P Q :
-    ((Q =⟨W2,W3⟩=∗ emp) ∗ |=⟨W1,W2⟩=> (Q ∗ P)) ⊢ |=⟨W1,W3⟩=> P.
+    ((Q =⟨W2,W3⟩=∗ emp) ∗ (|=⟨W1,W2⟩=> (Q ∗ P))) ⊢ |=⟨W1,W3⟩=> P.
   Proof.
     rewrite wupd_frame_l assoc -(comm _ Q) wand_elim_r.
     by rewrite wupd_frame_r left_id wupd_trans.
@@ -611,13 +611,13 @@ Section wupd_derived_laws.
   Proof. apply wupd_world_frame_r'. Qed. *)
 
   Lemma wupd_world_frame_r_pre W1 W2 Wf P :
-    (iWorld_car Wf =⟨W1,W2⟩=∗ P) ⊣⊢ |=⟨W1 <+> Wf,W2⟩=> P.
+    (iWorld_car Wf =⟨W1,W2⟩=∗ P) ⊣⊢ (|=⟨W1 <+> Wf,W2⟩=> P).
   Proof.
     rewrite -[W2 in (|=⟨W1<+>Wf,W2⟩=> P)%I]right_id.
     rewrite -wupd_world_frame_r left_id //.
   Qed.
   Lemma wupd_world_frame_r_post W1 W2 Wf P :
-    (|=⟨W1,W2⟩=> iWorld_car Wf ∗ P) ⊣⊢ |=⟨W1,W2 <+> Wf⟩=> P.
+    (|=⟨W1,W2⟩=> iWorld_car Wf ∗ P) ⊣⊢ (|=⟨W1,W2 <+> Wf⟩=> P).
   Proof.
     rewrite -[W1 in (|=⟨W1,W2<+>Wf⟩=> P)%I]right_id.
     rewrite -wupd_world_frame_r left_id //.
@@ -629,19 +629,19 @@ Section wupd_derived_laws.
     apply wand_intro_l. rewrite wupd_frame_l //.
   Qed.
   Lemma wupd_world_frame_l W1 W2 Wf1 Wf2 P :
-    (iWorld_car Wf1 =⟨W1,W2⟩=∗ iWorld_car Wf2 ∗ P) ⊣⊢ |=⟨Wf1 <+> W1,Wf2 <+> W2⟩=> P.
+    (iWorld_car Wf1 =⟨W1,W2⟩=∗ iWorld_car Wf2 ∗ P) ⊣⊢ (|=⟨Wf1 <+> W1,Wf2 <+> W2⟩=> P).
   Proof.
     rewrite (comm (<+>) Wf1 W1) (comm (<+>) Wf2 W2).
     apply wupd_world_frame_r.
   Qed.
   Lemma wupd_world_frame_l_pre W1 W2 Wf P :
-    (iWorld_car Wf =⟨W1,W2⟩=∗ P) ⊣⊢ |=⟨Wf <+> W1,W2⟩=> P.
+    (iWorld_car Wf =⟨W1,W2⟩=∗ P) ⊣⊢ (|=⟨Wf <+> W1,W2⟩=> P).
   Proof.
     rewrite -[W2 in (|=⟨Wf<+>W1,W2⟩=> P)%I]left_id.
     rewrite -wupd_world_frame_l left_id //.
   Qed.
   Lemma wupd_world_frame_l_post W1 W2 Wf P :
-    (|=⟨W1,W2⟩=> iWorld_car Wf ∗ P) ⊣⊢ |=⟨W1,Wf <+> W2⟩=> P.
+    (|=⟨W1,W2⟩=> iWorld_car Wf ∗ P) ⊣⊢ (|=⟨W1,Wf <+> W2⟩=> P).
   Proof.
     rewrite -[W1 in (|=⟨W1,Wf<+>W2⟩=> P)%I]left_id.
     rewrite -wupd_world_frame_l left_id //.
@@ -770,7 +770,7 @@ Section wupd_derived_laws.
   Proof. intros. by rewrite -(step_wupd_world_mono Wi _ Wi _) // -!wupd_intro. Qed.
 
   Lemma step_wupd_frame_l Wo Wi R Q :
-    (R ∗ |=⟨Wo⟩[Wi]▷=> Q) ⊢ |=⟨Wo⟩[Wi]▷=> (R ∗ Q).
+    (R ∗ (|=⟨Wo⟩[Wi]▷=> Q)) ⊢ |=⟨Wo⟩[Wi]▷=> (R ∗ Q).
   Proof.
     rewrite wupd_frame_l.
     apply wupd_mono.
@@ -814,7 +814,7 @@ Section wupd_derived_laws.
   Qed.
 
   Lemma step_wupdN_frame_l Wo Wi n R Q :
-    (R ∗ |=⟨Wo⟩[Wi]▷=>^n Q) ⊢ |=⟨Wo⟩[Wi]▷=>^n (R ∗ Q).
+    (R ∗ (|=⟨Wo⟩[Wi]▷=>^n Q)) ⊢ |=⟨Wo⟩[Wi]▷=>^n (R ∗ Q).
   Proof.
     induction n as [|n IH]; simpl; [done|].
     rewrite step_wupd_frame_l IH //=.

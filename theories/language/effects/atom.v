@@ -25,7 +25,7 @@ Next Obligation.
   do 2 (iMod "H"; iModIntro).
   by iApply "Hm".
 Qed.
-Definition ATOM_aux: seal ATOM_def. by eexists. Qed.
+Definition ATOM_aux: seal ATOM_def. Proof. by eexists. Qed.
 Definition ATOM := ATOM_aux.(unseal).
 Lemma ATOM_unfold: ATOM = ATOM_def.
 Proof. by apply ATOM_aux.(seal_eq). Qed.

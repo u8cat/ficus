@@ -35,7 +35,7 @@ Section protocol.
       iIntros (?) "? ?".
       iApply "Hmono". iApply ("H" with "[$] [$]").
   Qed.
-  Definition ATOM_PROPH_aux : seal ATOM_PROPH_def. by eexists. Qed.
+  Definition ATOM_PROPH_aux : seal ATOM_PROPH_def. Proof. by eexists. Qed.
   Definition ATOM_PROPH := ATOM_PROPH_aux.(unseal).
   Definition ATOM_PROPH_unfold : ATOM_PROPH = ATOM_PROPH_def := ATOM_PROPH_aux.(seal_eq).
 

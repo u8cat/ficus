@@ -32,15 +32,16 @@ Definition crash_stop_run: val := λ: "main",
 
 Section v.
   Context `{!heapGS Σ, !stateE Σ, !prophEpreS Σ}.
-  Notation CRASH := (CRASH True).
 
-  Lemma crash_stop_run_spec (main: val) OBS W Ψ Φ `{!TCEffLe (STATE γ) Ψ} :
-    state γ #() -∗ primitive_proph OBS -∗
+  Lemma crash_stop_run_spec R x (main: val) OBS W Ψ Φ `{!TCEffLe (STATE γ) Ψ} :
+    state γ x -∗ primitive_proph OBS -∗
     (∀ _: prophES Σ, EWP main #() @ W <|
       {[EFF_CRASH; EFF_NEWPROPH; EFF_RESOLVE_PROPH]}∖>Ψ<+>
-      CRASH <+> NEWPROPH <+> RESOLVE_PROPH
+      CRASH (♦R) <+> NEWPROPH <+> RESOLVE_PROPH
     |> {{ Φ }}) -∗
-    EWP crash_stop_run main @ W,⊥ <| Ψ |> {{ v, ⌜ v = NONEV ⌝ ∨ |=⟨⊥,W⟩=> ∃ v', ⌜ v = SOMEV v' ⌝ ∗ Φ v' }}.
+    EWP crash_stop_run main @ W,⊥ <| Ψ |> {{ v,
+      (⌜ v = NONEV ⌝ ∗ R ∗ ∃ x' OBS', state γ x' ∗ primitive_proph OBS') ∨
+      (|=⟨⊥,W⟩=> ∃ v', ⌜ v = SOMEV v' ⌝ ∗ Φ v') }}.
   Proof.
     protocol_parameter Ψ.
     iIntros "Hpm Hpp Hmain".
@@ -60,7 +61,7 @@ Section v.
     - iIntros (args k).
       rewrite !iEff_car_sum. iIntros "[HΨ|[HΨ|[HΨ|HΨ]]]".
       + rewrite iEff_car_filter.
-        iDestruct "HΨ" as "[(%tag & %x & [-> %Htagfresh]) HΨ]".
+        iDestruct "HΨ" as "[(%tag & %x' & [-> %Htagfresh]) HΨ]".
         ewp_switch using solve_tag_neq.
         ewp_bind (do: _)%E.
         iApply ewp_do. simpl.
@@ -69,13 +70,13 @@ Section v.
         iApply ("HΦ'").
         iNext.
         by iApply "IH".
-      + rewrite CRASH_eq. iDestruct "HΨ" as "[-> >Hk]".
+      + rewrite CRASH_eq. iDestruct "HΨ" as "[-> >HR]".
         ewp_switch.
-        ewp_apply (crash_impl_spec True with "[$] Hk") as (??) "Hpm _ _".
+        ewp_apply (crash_impl_spec R with "[$] HR") as (x' OBS') "Hpm Hpp HR".
         iApply wupd_ewp_inv; [set_solver..|].
         ewp_pures.
         iModIntro.
-        by iLeft.
+        iLeft. by iFrame.
       + rewrite NEWPROPH_eq. iDestruct "HΨ" as "(->&Hk)".
         ewp_switch.
         ewp_apply (new_proph_impl_spec with "[$]") as (p vs) "Hprophmap_inv Hproph".

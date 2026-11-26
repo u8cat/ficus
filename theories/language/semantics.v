@@ -395,7 +395,7 @@ Inductive head_step : expr → list observation → expr → Prop :=
      head_step (Case (Eff v k) e1 e2)
             [] (Eff v ((CaseCtx e1 e2) :: k))
   (* ObserveCtx. *)
-  | ResolveEffS v k :
+  | ObserveEffS v k :
      head_step (Observe (Eff v k))
             [] (Eff v (ObserveCtx :: k))
   (* DoCtx. *)

@@ -1,0 +1,55 @@
+name: Build on Rocq 9.0.1
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: ocaml/setup-ocaml@v3
+      with:
+        ocaml-compiler: 4.14.4
+        dune-cache: true
+
+    - name: Load cache
+      id: cache-opam-restore
+      uses: actions/cache/restore@v5
+      with:
+        path: _opam
+        key: ${{ runner.os }}-opam-4.14.4-rocq-9.0.1-${{ hashFiles('*.opam') }}
+
+    - name: Add opam repositories
+      if: steps.cache-opam-restore.outputs.cache-hit != 'true'
+      run: |
+        opam repo add rocq-released https://rocq-prover.org/opam/released
+        opam update
+
+    - name: Install dependencies
+      if: steps.cache-opam-restore.outputs.cache-hit != 'true'
+      run: |
+        opam pin add rocq-core 9.0.1 --no-action
+        opam install . --deps-only
+
+    - name: Cache dependencies
+      if: steps.cache-opam-restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: _opam
+        key: ${{ runner.os }}-opam-4.14.4-rocq-9.0.1-${{ hashFiles('*.opam') }}
+
+    - name: Compile
+      run: |
+        eval $(opam env)
+        make build-ci

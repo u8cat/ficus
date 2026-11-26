@@ -64,7 +64,7 @@ Notation "new_array: sz" :=
   (AllocN sz%E NONEV) (at level 80) : expr_scope.
 
 Notation "e1 <[[ e2 ]]>" :=
-  (BinOp PlusOp e1%E e2%E) (at level 8) : expr_scope.
+  (BinOp PlusOp e1%E e2%E) (at level 1) : expr_scope.
 
 (** * Implementation of the queue operations ********************************)
 
@@ -1303,7 +1303,7 @@ Definition inv_hwq sz γb γi γe γc γs ℓ_ar ℓ_back p : iProp :=
   ⌜(∀ i, (i < back `min` sz) ↔ is_Some (slots !! i)) ∧
    (∀ i, (was_committed <$> slots !! i = Some false → was_written <$> slots !! i = Some false) ∧
          (was_written <$> slots !! i = Some false → i ∉ deqs)) ∧
-   (∀ i, i ∈ pref → was_committed <$> slots !! i = Some true ∧ i ∉ deqs ∧
+   (∀ i, i ∈ pref → was_committed <$> slots !! i = Some true ∧ (i ∉ deqs) ∧
                     match cont with WithCont i1 _ => i ≠ i1 | _ => True end) ∧
    (∀ i, i ∈ deqs → was_written <$> slots !! i = Some true ∧
                     was_committed <$> slots !! i = Some true ∧

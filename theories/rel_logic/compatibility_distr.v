@@ -227,7 +227,7 @@ Section compatibility.
     iIntros "IH".
     rewrite refines_eq /refines_def.
     iIntros (K ? ts) "Hs".
-    iMod (spec_node_prot_start_node_gen ts W with "Hs") as "(Hs & Ht)".
+    iMod (spec_node_prot_start_node_gen ts with "Hs") as "(Hs & Ht)".
     destruct is_main eqn:His_main.
     - iSpecialize ("IH" $! [] with "Ht").
       ewp_pures. ewp_apply (ewp_start_node with "[IH]").

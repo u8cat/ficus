@@ -4,7 +4,26 @@
 
 -arg -w
 -arg -redundant-canonical-projection
+
+# Rocq 9.2 deprecates `Notation` for abbreviations in favor of `Abbreviation`,
+# which does not exist in Rocq 9.0/9.1.
 -arg -w
--arg -notation-incompatible-prefix
+-arg -notation-for-abbreviation
+# Rocq 9.2 deprecates implicitly creating rewrite hint databases with
+# `Hint Rewrite`, but the replacement `Create Rewrite HintDb` does not exist
+# in Rocq 9.0/9.1.
 -arg -w
--arg -notation-both-format-and-spaces
+-arg -implicit-create-rewrite-hint-db
+# Rocq 9.2 warns about closed notations that are not at level 0. Our Texan
+# triples `{{{ P }}} e <| Ψ |> {{{ RET v; Q }}}` share the `{{{` prefix with
+# Iris's Texan triples, so they must stay at level 20 like Iris's.
+-arg -w
+-arg -closed-notation-not-level-0
+# Rocq 9.3 renames the ssreflect `rewrite` tactic to `rw`, which does not exist
+# before Rocq 9.3.
+-arg -w
+-arg -rewrite-rw
+# Rocq 9.3 warns when `clear` names a nonexistent hypothesis. This happens
+# inside std++'s tactics (e.g. `set_solver`, `naive_solver`), not in our code.
+-arg -w
+-arg -clear-no-such-hyp

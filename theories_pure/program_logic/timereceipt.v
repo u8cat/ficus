@@ -29,17 +29,17 @@ Section definitions.
   Context `{!timereceiptGS Σ}.
 
   Definition TR_def (n : nat) : iProp Σ := own TR_name (◯ n).
-  Definition TR_aux : seal TR_def. by eexists. Qed.
+  Definition TR_aux : seal TR_def. Proof. by eexists. Qed.
   Definition TR := TR_aux.(unseal).
   Definition TR_unseal : TR = TR_def := TR_aux.(seal_eq).
 
   Definition TR_auth_def (n : nat) : iProp Σ := own TR_name (● n).
-  Definition TR_auth_aux : seal TR_auth_def. by eexists. Qed.
+  Definition TR_auth_aux : seal TR_auth_def. Proof. by eexists. Qed.
   Definition TR_auth := TR_auth_aux.(unseal).
   Definition TR_auth_unseal : TR_auth = TR_auth_def := TR_auth_aux.(seal_eq).
 
   Definition maxsteps_def (n : nat) : iProp Σ := own maxsteps_name (to_agree n).
-  Definition maxsteps_aux : seal maxsteps_def. by eexists. Qed.
+  Definition maxsteps_aux : seal maxsteps_def. Proof. by eexists. Qed.
   Definition maxsteps := maxsteps_aux.(unseal).
   Definition maxsteps_unseal : maxsteps = maxsteps_def := maxsteps_aux.(seal_eq).
 

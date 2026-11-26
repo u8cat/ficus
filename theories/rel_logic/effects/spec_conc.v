@@ -36,7 +36,7 @@ Section spec_thread.
   #[global] Instance spec_thread_spec_gen γ ts : spec_gen (spec_thread γ ts).
   Proof.
     constructor.
-    iIntros (????) "(% & % & $ & Hvs) !> % % % % Hs".
+    iIntros (?????) "(% & % & $ & Hvs) !> % % % % Hs".
     iMod ("Hvs" with "Hs") as "Hs".
     iApply (spec_prim_step with "Hs").
     by eapply Ectx_prim_step'.
